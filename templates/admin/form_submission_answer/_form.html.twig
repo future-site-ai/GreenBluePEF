@@ -1,0 +1,56 @@
+{{ form_start(form) }}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.formSubmission, 'Form Submission'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set formSubmissionClass = form.formSubmission.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.formSubmission, {'attr': {'class': formSubmissionClass, 'placeholder': 'Select one'|trans}}) }}
+            {% if not form.formSubmission.vars.valid %}
+                {% for error in form.formSubmission.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.field_code, 'Field Code'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set fieldCodeClass = form.field_code.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.field_code, {'attr': {'class': fieldCodeClass, 'placeholder': 'Field Code'|trans}}) }}
+            {% if not form.field_code.vars.valid %}
+                {% for error in form.field_code.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.value, 'Value'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set fieldCodeClass = form.value.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.value, {'attr': {'class': fieldCodeClass, 'placeholder': 'Value'|trans}}) }}
+            {% if not form.value.vars.valid %}
+                {% for error in form.value.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+
+</div>
+
+
+
+<div>
+    <button type="submit" class="btn btn-primary w-md">{{ button_label|default('Save') }}</button>
+</div>
+{{ form_end(form) }}

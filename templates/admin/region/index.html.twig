@@ -1,0 +1,64 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Region"|trans }}{% endblock %}
+{% block stylesheets %}
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Region'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_region_new') }}">
+                                <i class="fa fa-building mx-2"></i>
+                                {{ "Create New Region"|trans }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Name"|trans }}</th>
+                            <th>{{ "Code"|trans }}</th>
+                            <th>{{ "Country"|trans }}</th>
+                            <th>{{ "City"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for region in regions %}
+                            <tr>
+                                <td>{{ region.id }}</td>
+                                <td>{{ region.name }}</td>
+                                <td>{{ region.code }}</td>
+                                <td>{{ region.country ? region.country.name : '' }}</td>
+                                <td>{{ region.city ? region.city.city : '' }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+                                        <a href="{{ path('app_region_edit', {'id': region.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+{% endblock %}

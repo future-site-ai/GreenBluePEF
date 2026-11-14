@@ -1,0 +1,37 @@
+{{ form_start(form) }}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.serviceQuestion, 'Service Question'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set serviceQuestionClass = form.serviceQuestion.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.serviceQuestion, {'attr': {'class': serviceQuestionClass, 'placeholder': 'Select one'|trans}}) }}
+            {% if not form.serviceQuestion.vars.valid %}
+                {% for error in form.serviceQuestion.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.study, 'Study'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set studyClass = form.study.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.study, {'attr': {'class': studyClass, 'placeholder': 'Select one'|trans}}) }}
+            {% if not form.study.vars.valid %}
+                {% for error in form.study.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div>
+    <button type="submit" class="btn btn-primary w-md">{{ button_label|default('Save') }}</button>
+</div>
+{{ form_end(form) }}

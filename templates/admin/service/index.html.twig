@@ -1,0 +1,84 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Service"|trans }}{% endblock %}
+{% block stylesheets %}
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Service'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_service_new') }}">
+                                <i class="fa fa-building mx-2"></i>
+                                {{ "Create New Service"|trans }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Name"|trans }}</th>
+                            <th>{{ "Code"|trans }}</th>
+                            <th>{{ "Type"|trans }}</th>
+                            <th>{{ "Regions"|trans }}</th>
+                            <th>{{ "Active"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for service in services %}
+                            <tr class="{{ service.active ? '' : 'table-light opacity-75' }}">
+                                <td>{{ service.id }}</td>
+                                <td>
+                                    <span class="{{ service.active ? '' : 'text-muted' }}">{{ service.name }}</span>
+                                </td>
+                                <td>{{ service.code }}</td>
+                                <td>{{ service.serviceType ? service.serviceType.name : '' }}</td>
+                                <td>
+                                    {% if service.regions|length > 0 %}
+                                        {% for region in service.regions %}
+                                            {{ region.name }}{% if not loop.last %}, {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if service.active %}
+                                        <span class="badge rounded-pill bg-success bg-opacity-25 text-success border border-success">
+                                            <i class="fa fa-check-circle me-1"></i>{{ "Active"|trans }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge rounded-pill bg-secondary bg-opacity-25 text-secondary border border-secondary">
+                                            <i class="fa fa-pause-circle me-1"></i>{{ "Inactive"|trans }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+                                        <a href="{{ path('app_service_edit', {'id': service.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+{% endblock %}

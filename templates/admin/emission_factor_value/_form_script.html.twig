@@ -1,0 +1,72 @@
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('emission-factor-value-form');
+    if (!form) return;
+
+    var checkUrl = '{{ path('app_emission_factor_value_check_duplicate', {_locale: app.request.locale}) }}';
+    var excludeId = {{ emission_factor_value is defined and emission_factor_value.id ? emission_factor_value.id : 'null' }};
+    var warningEl = document.getElementById('emission-factor-value-duplicate-warning');
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var isDuplicate = false;
+    var checkTimeout = null;
+
+    function runDuplicateCheck() {
+        var emissionFactorSelect = form.querySelector('select[name*="[emissionFactor]"]');
+        var impactCategorySelect = form.querySelector('select[name*="[impactCategory]"]');
+
+        if (!emissionFactorSelect || !impactCategorySelect) return;
+
+        var emissionFactorId = parseInt(emissionFactorSelect.value, 10);
+        var impactCategoryId = parseInt(impactCategorySelect.value, 10);
+
+        if (!emissionFactorId || !impactCategoryId) {
+            hideWarning();
+            return;
+        }
+
+        var url = checkUrl + '?emissionFactor=' + emissionFactorId + '&impactCategory=' + impactCategoryId;
+        if (excludeId) {
+            url += '&excludeId=' + excludeId;
+        }
+
+        fetch(url)
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                isDuplicate = data.duplicate === true;
+                if (isDuplicate) {
+                    warningEl.classList.remove('d-none');
+                    if (submitBtn) submitBtn.disabled = true;
+                } else {
+                    hideWarning();
+                }
+            })
+            .catch(function() { hideWarning(); });
+    }
+
+    function hideWarning() {
+        isDuplicate = false;
+        warningEl.classList.add('d-none');
+        if (submitBtn) submitBtn.disabled = false;
+    }
+
+    function scheduleCheck() {
+        if (checkTimeout) clearTimeout(checkTimeout);
+        checkTimeout = setTimeout(runDuplicateCheck, 300);
+    }
+
+    form.addEventListener('change', function(e) {
+        if (e.target.matches('select[name*="[emissionFactor]"], select[name*="[impactCategory]"]')) {
+            scheduleCheck();
+        }
+    });
+
+    form.addEventListener('submit', function(e) {
+        if (isDuplicate) {
+            e.preventDefault();
+            return false;
+        }
+    });
+
+    runDuplicateCheck();
+});
+</script>

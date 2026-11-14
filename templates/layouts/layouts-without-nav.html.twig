@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <title>{% block title %}{{ "Welcome"|trans }}{% endblock %} | {{ app_name }}</title>
+    {% include 'layouts/_head.html.twig' %}
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="d-flex flex-column">
+{% block body %}
+    {% block content %}{% endblock %}
+    {% include 'layouts/_scripts.html.twig' %}
+    {% block javascripts %}{% endblock %}
+{% endblock %}
+</body>
+</html>

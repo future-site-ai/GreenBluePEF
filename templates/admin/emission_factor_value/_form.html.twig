@@ -1,0 +1,69 @@
+{{ form_start(form, {'attr': {'id': 'emission-factor-value-form'}}) }}
+
+<div id="emission-factor-value-duplicate-warning" class="alert alert-danger d-none mb-3" role="alert">
+    {{ 'A record with this Emission Factor and Impact Category already exists.'|trans }}
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="mb-3">
+            {{ form_label(form.emissionFactor, 'Emission Factor'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set emissionFactorClass = form.emissionFactor.vars.valid ? 'form-control select2' : 'form-control is-invalid select2' %}
+            {{ form_widget(form.emissionFactor, {'attr': {'class': emissionFactorClass, 'placeholder': 'Select one'|trans, 'data-emission-factor-select': '1'}}) }}
+            {% if not form.emissionFactor.vars.valid %}
+                {% for error in form.emissionFactor.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="mb-3">
+            {{ form_label(form.impactCategory, 'Impact Category'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set impactCategoryClass = form.impactCategory.vars.valid ? 'form-control select2' : 'form-control is-invalid select2' %}
+            {{ form_widget(form.impactCategory, {'attr': {'class': impactCategoryClass, 'placeholder': 'Select one'|trans, 'data-impact-category-select': '1'}}) }}
+            {% if not form.impactCategory.vars.valid %}
+                {% for error in form.impactCategory.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="mb-3">
+            {{ form_label(form.value, 'Value'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set valueClass = form.value.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.value, {'attr': {'class': valueClass, 'placeholder': 'Value'|trans}}) }}
+            {% if not form.value.vars.valid %}
+                {% for error in form.value.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="mb-3">
+            {{ form_label(form.unit, 'Unit'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set unitClass = form.unit.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.unit, {'attr': {'class': unitClass, 'placeholder': 'Unit'|trans}}) }}
+            {% if not form.unit.vars.valid %}
+                {% for error in form.unit.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div>
+    <button type="submit" class="btn btn-primary w-md">{{ button_label|default('Save') }}</button>
+</div>
+{{ form_end(form) }}

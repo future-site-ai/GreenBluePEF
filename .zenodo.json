@@ -1,0 +1,9 @@
+{
+  "title": "GreenBluePEF: open-source climate footprint calculator for tourism services and local products",
+  "upload_type": "software",
+  "description": "<p>GreenBluePEF estimates the greenhouse-gas emissions (kg CO2 eq) of tourism services and local products from short questionnaires, using openly licensed emission factors (UK DESNZ 2025, Ember, IPCC, Our World in Data). Results are estimates, not a certified PEF study.</p><p>Developed within the ecoRoute project, funded by the European Union.</p>",
+  "creators": [{ "name": "Future Site" }],
+  "license": "MIT",
+  "keywords": ["carbon footprint", "product environmental footprint", "sustainable tourism", "emission factors"],
+  "access_right": "open"
+}

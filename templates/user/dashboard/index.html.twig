@@ -1,0 +1,851 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ "Dashboard"|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        :root {
+            --flow-primary: #0d4a82;
+            --flow-primary-light: #1377ab;
+            --flow-accent: #32a200;
+            --flow-accent-light: #a4c400;
+            --flow-bg: #f0f7fc;
+            --flow-surface: #ffffff;
+            --flow-text: #1e293b;
+            --flow-muted: #64748b;
+            --flow-card-radius: 16px;
+            --flow-shadow: 0 4px 20px rgba(13, 74, 130, 0.12);
+            --flow-shadow-hover: 0 12px 40px rgba(13, 74, 130, 0.2);
+        }
+        [data-bs-theme="dark"] .dashboard-flow-wrapper,
+        [data-bs-theme="dark"] .dashboard-home-section {
+            --flow-bg: #0f1f33;
+            --flow-surface: #142942;
+            --flow-text: #e2e8f0;
+            --flow-muted: #b7c6d8;
+            --flow-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+            --flow-shadow-hover: 0 14px 42px rgba(0, 0, 0, 0.45);
+        }
+
+        .dashboard-flow-wrapper {
+            min-height: 70vh;
+            padding: 1.5rem 0 3rem;
+        }
+
+        /* Step indicator */
+        .flow-stepper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .flow-stepper-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #94a3b8;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .flow-stepper-item.active {
+            color: var(--flow-primary);
+        }
+        .flow-stepper-item.completed {
+            color: var(--flow-accent);
+        }
+        .flow-stepper-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        .flow-stepper-item.active .flow-stepper-dot {
+            background: var(--flow-primary);
+            box-shadow: 0 0 0 4px rgba(22, 108, 149, 0.2);
+        }
+        .flow-stepper-item.completed .flow-stepper-dot {
+            background: var(--flow-accent);
+        }
+        .flow-stepper-sep {
+            width: 24px;
+            height: 2px;
+            background: #e2e8f0;
+        }
+        .flow-stepper-item.completed + .flow-stepper-sep,
+        .flow-stepper-item.active + .flow-stepper-sep {
+            background: linear-gradient(90deg, var(--flow-accent), #e2e8f0);
+        }
+
+        /* Cards */
+        .dashboard-card {
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-image: url('{{ asset('images/cover.svg') }}');
+            min-height: 240px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            border-radius: var(--flow-card-radius);
+            overflow: hidden;
+            box-shadow: var(--flow-shadow);
+        }
+        .dashboard-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: var(--flow-shadow-hover);
+        }
+        .dashboard-card:active {
+            transform: translateY(-2px);
+        }
+        .dashboard-card .card-body {
+            background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.25) 60%, transparent 100%);
+            color: #fff;
+            display: flex;
+            align-items: flex-end;
+            padding: 1.25rem;
+        }
+        .dashboard-card .card-title {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Under study badge */
+        .under-study-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 193, 7, 0.9);
+            color: #000;
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            animation: badgePulse 2s infinite;
+        }
+
+        .under-study-badge i {
+            font-size: 0.85rem;
+        }
+
+        @keyframes badgePulse {
+            0% { transform: scale(1); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+            50% { transform: scale(1.05); box-shadow: 0 6px 16px rgba(255, 193, 7, 0.3); }
+            100% { transform: scale(1); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+        }
+
+        /* Steps */
+        .dashboard-step {
+            display: none;
+        }
+        .dashboard-step.active {
+            display: block;
+            animation: flowSlideIn 0.4s ease-out;
+        }
+        @keyframes flowSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section headings */
+        .flow-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--flow-text);
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+        }
+        .flow-subtitle {
+            font-size: 0.9rem;
+            color: var(--flow-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        /* Navigation bar */
+        .flow-nav-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .flow-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            color: var(--flow-muted);
+        }
+        .flow-nav-btn:hover {
+            background: color-mix(in srgb, var(--flow-primary) 12%, transparent);
+            color: var(--flow-primary);
+        }
+        .flow-nav-breadcrumb {
+            font-size: 0.95rem;
+            color: var(--flow-muted);
+        }
+        .flow-nav-breadcrumb strong {
+            color: var(--flow-text);
+        }
+
+        /* Centered form */
+        .flow-form-container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .flow-form-card {
+            background: var(--flow-surface);
+            border-radius: var(--flow-card-radius);
+            padding: 2rem;
+            box-shadow: var(--flow-shadow);
+            border: 1px solid color-mix(in srgb, var(--flow-primary) 20%, transparent);
+        }
+        .flow-choice-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            background: linear-gradient(135deg, rgba(22, 108, 149, 0.08), rgba(22, 108, 149, 0.04));
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: var(--flow-primary);
+            margin-bottom: 1.75rem;
+        }
+        .flow-choice-badge span {
+            font-weight: 600;
+        }
+        .flow-form-card .form-control,
+        .flow-form-card .form-select {
+            border-radius: 10px;
+            padding: 0.65rem 1rem;
+            border-color: color-mix(in srgb, var(--flow-primary) 22%, #dbe6f2);
+        }
+        .flow-form-card .form-control:focus,
+        .flow-form-card .form-select:focus {
+            border-color: var(--flow-primary);
+            box-shadow: 0 0 0 3px rgba(22, 108, 149, 0.1);
+        }
+        .flow-form-card .form-label {
+            font-weight: 500;
+            color: color-mix(in srgb, var(--flow-text) 90%, #334155);
+            margin-bottom: 0.4rem;
+        }
+        .flow-submit-btn {
+            padding: 0.7rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--flow-primary) 0%, var(--flow-accent) 100%);
+            border: none;
+            transition: all 0.2s ease;
+        }
+        .flow-submit-btn:hover {
+            background: linear-gradient(135deg, var(--flow-primary-light) 0%, var(--flow-accent-light) 100%);
+            transform: translateY(-1px);
+        }
+
+        .dashboard-home-section {
+            padding: 1.5rem 0 2.5rem;
+        }
+        .dashboard-stat-card {
+            border-radius: var(--flow-card-radius);
+            border: 1px solid color-mix(in srgb, var(--flow-primary) 22%, transparent) !important;
+            background: linear-gradient(145deg, var(--flow-surface) 0%, var(--flow-bg) 100%);
+        }
+        .dashboard-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--flow-primary);
+            line-height: 1.2;
+        }
+        .dashboard-home-section .row.g-3.mb-4 .col-md-4:nth-child(2) .dashboard-stat-value {
+            color: var(--flow-accent);
+        }
+        .dashboard-home-section .row.g-3.mb-4 .col-md-4:nth-child(3) .dashboard-stat-value {
+            color: var(--flow-primary-light);
+        }
+        .dashboard-stat-label {
+            font-size: 0.9rem;
+            color: var(--flow-muted);
+            margin-top: 0.35rem;
+        }
+        .dashboard-draft-card {
+            position: relative;
+            border-radius: var(--flow-card-radius);
+            border: none;
+            min-height: 140px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--flow-shadow);
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            isolation: isolate;
+        }
+        /* Darkens the whole cover so text stays readable on any photo */
+        .dashboard-draft-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(
+                to top,
+                rgba(0, 0, 0, 0.92) 0%,
+                rgba(0, 0, 0, 0.72) 35%,
+                rgba(0, 0, 0, 0.45) 60%,
+                rgba(0, 0, 0, 0.3) 100%
+            );
+            pointer-events: none;
+            z-index: 0;
+        }
+        .dashboard-draft-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--flow-shadow-hover);
+        }
+        .dashboard-draft-card:hover::before {
+            background: linear-gradient(
+                to top,
+                rgba(0, 0, 0, 0.94) 0%,
+                rgba(0, 0, 0, 0.76) 38%,
+                rgba(0, 0, 0, 0.5) 62%,
+                rgba(0, 0, 0, 0.35) 100%
+            );
+        }
+        .dashboard-draft-card .card-body {
+            position: relative;
+            z-index: 1;
+            background: transparent;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            min-height: 140px;
+            padding: 1.25rem;
+        }
+        .study-dash-status-badge {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #fff !important;
+        }
+        .study-dash-status-badge--submitted {
+            background-color: rgba(50, 162, 0, 0.95) !important;
+            border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        }
+        .study-dash-status-badge--draft {
+            background-color: rgba(164, 196, 0, 0.9) !important;
+            color: #102507 !important;
+            border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        }
+        .dashboard-draft-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 0.35rem;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.85), 0 0 12px rgba(0,0,0,0.35);
+        }
+        .dashboard-draft-meta {
+            font-size: 0.8rem;
+            opacity: 0.98;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        }
+        .dashboard-add-card {
+            border-radius: var(--flow-card-radius);
+            min-height: 140px;
+            border: 2px dashed color-mix(in srgb, var(--flow-primary) 45%, transparent);
+            background: var(--flow-bg);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: none;
+        }
+        .dashboard-add-card:hover,
+        .dashboard-add-card:focus-visible {
+            border-color: var(--flow-accent);
+            background: color-mix(in srgb, var(--flow-accent) 14%, transparent);
+            box-shadow: var(--flow-shadow);
+        }
+        .dashboard-add-card .card-body {
+            min-height: 140px;
+            color: var(--flow-accent);
+        }
+        .dashboard-add-card .fa-plus {
+            opacity: 0.85;
+        }
+        [data-bs-theme="dark"] .flow-stepper-dot,
+        [data-bs-theme="dark"] .flow-stepper-sep {
+            background: #2b3f56;
+        }
+        [data-bs-theme="dark"] .flow-nav-btn {
+            color: #c7d5e6;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    <div id="dashboard-home" class="dashboard-home-section">
+        <h2 class="flow-section-title mb-1">{{ "Dashboard"|trans }}</h2>
+        <p class="flow-subtitle mb-4">{{ "Overview of your studies"|trans }}</p>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card dashboard-stat-card h-100">
+                    <div class="card-body">
+                        <div class="dashboard-stat-value">{{ study_count_total }}</div>
+                        <div class="dashboard-stat-label">{{ "Total studies"|trans }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card dashboard-stat-card h-100">
+                    <div class="card-body">
+                        <div class="dashboard-stat-value">{{ study_count_submitted }}</div>
+                        <div class="dashboard-stat-label">{{ "Submitted studies"|trans }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card dashboard-stat-card h-100">
+                    <div class="card-body">
+                        <div class="dashboard-stat-value">{{ study_count_draft }}</div>
+                        <div class="dashboard-stat-label">{{ "Draft studies"|trans }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="flow-section-title mb-1">{{ "Studies to complete"|trans }}</h3>
+        <p class="flow-subtitle">{{ "Continue a draft or start a new study from your region"|trans }}</p>
+
+        <div class="row g-4">
+            {% for study in draft_studies %}
+                <div class="col-sm-6 col-lg-4 col-xl-4">
+                    <a href="{{ path('user_study_process', {_locale: app.request.locale, id: study.id}) }}" class="text-decoration-none d-block h-100">
+                        {% set service_cover = study.service and study.service.cardPhoto ? asset('uploads/cards/' ~ study.service.cardPhoto) : asset('images/cover.svg') %}
+                        <div class="card dashboard-draft-card h-100" style="background-image: url('{{ service_cover|e('html_attr') }}');">
+                            {% if study.service and study.service.underStudy %}
+                                <div class="under-study-badge">
+                                    <i class="fa fa-microscope"></i>
+                                    {{ 'under study'|trans }}
+                                </div>
+                            {% endif %}
+                            <div class="card-body">
+                                {% if study.isSubmitted() %}
+                                    <span class="badge rounded-pill study-dash-status-badge study-dash-status-badge--submitted align-self-start mb-2">
+                                        {{ study.studyStatus ? study.studyStatus.name : ('Submitted'|trans) }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge rounded-pill study-dash-status-badge study-dash-status-badge--draft align-self-start mb-2">
+                                        {{ study.studyStatus ? study.studyStatus.name : ('Draft'|trans) }}
+                                    </span>
+                                {% endif %}
+                                <div class="dashboard-draft-title">{{ study.name }}</div>
+                                <div class="dashboard-draft-meta">
+                                    {% if study.region %}{{ study.region.name }}{% else %}—{% endif %}
+                                    ·
+                                    {% if study.service %}{{ study.service.name }}{% else %}—{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="card dashboard-add-card h-100" id="btn-open-new-study-flow" role="button" tabindex="0" aria-label="{{ 'Start a new study'|trans }}">
+                    <div class="card-body d-flex align-items-center justify-content-center">
+                        <i class="fa fa-plus fa-3x" aria-hidden="true"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard-study-flow" class="dashboard-flow-wrapper d-none">
+        <div class="mb-2">
+            <button type="button" class="btn btn-link btn-sm text-decoration-none flow-nav-btn px-0" id="btn-back-to-dashboard">
+                <i class="fa fa-arrow-left"></i>
+                <span>{{ "Back to dashboard"|trans }}</span>
+            </button>
+        </div>
+        {# Step indicator #}
+        <div class="flow-stepper" id="flow-stepper">
+            <div class="flow-stepper-item active" data-step="regions">
+                <span class="flow-stepper-dot"></span>
+                <span>{{ "Region"|trans }}</span>
+            </div>
+            <div class="flow-stepper-sep"></div>
+            <div class="flow-stepper-item" data-step="services">
+                <span class="flow-stepper-dot"></span>
+                <span>{{ "Service/Product"|trans }}</span>
+            </div>
+            <div class="flow-stepper-sep"></div>
+            <div class="flow-stepper-item" data-step="form">
+                <span class="flow-stepper-dot"></span>
+                <span>{{ "Details"|trans }}</span>
+            </div>
+        </div>
+
+        {# Step 1: Region cards #}
+        <div id="step-regions" class="dashboard-step active">
+            <h2 class="flow-section-title">{{ "Select a region"|trans }}</h2>
+            <p class="flow-subtitle">{{ "Choose the region where your study will take place"|trans }}</p>
+            <div class="row g-4">
+                {% for region in regionsList %}
+                    <div class="col-sm-6 col-lg-4 col-xl-4">
+                        <div class="card dashboard-card "  data-region-id="{{ region.id }}"
+                             data-region-name="{{ region.name|e('html_attr') }}"
+                             style="background-image: url('{{ (region.cardPhoto is defined and region.cardPhoto) ? asset('uploads/cards/' ~ region.cardPhoto) : asset('images/cover.svg') }}');">
+                            <div class="card-body ">
+                                <h5 class="card-title text-white">{{ region.name }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Step 2: Service cards #}
+        <div id="step-services" class="dashboard-step">
+            <div class="flow-nav-bar">
+                <button type="button" class="btn btn-link btn-sm text-decoration-none flow-nav-btn" id="btn-back-to-regions">
+                    <i class="fa fa-arrow-left"></i>
+                    <span>{{ "Back"|trans }}</span>
+                </button>
+                <span class="flow-nav-breadcrumb">
+                    {{ "Region:"|trans }} <strong id="selected-region-label"></strong>
+                </span>
+            </div>
+            <h2 class="flow-section-title">{{ "Select a service/product"|trans }}</h2>
+            <p class="flow-subtitle">{{ "Pick the service/product you want to study"|trans }}</p>
+            <div class="row g-4" id="services-container"></div>
+        </div>
+
+        {# Step 3: Form #}
+        <div id="step-form" class="dashboard-step">
+            <div class="flow-nav-bar">
+                <button type="button" class="btn btn-link btn-sm text-decoration-none flow-nav-btn" id="btn-back-to-services">
+                    <i class="fa fa-arrow-left"></i>
+                    <span>{{ "Back"|trans }}</span>
+                </button>
+                <button type="button" class="btn btn-link btn-sm text-decoration-none flow-nav-btn" id="btn-restart">
+                    <i class="fa fa-redo"></i>
+                    <span>{{ "Start over"|trans }}</span>
+                </button>
+            </div>
+
+            <div class="flow-form-container">
+                <div class="flow-form-card">
+                    <div class="flow-choice-badge">
+                        <i class="fa fa-map-marker-alt"></i>
+                        <span id="form-region-display"></span>
+                        <i class="fa fa-chevron-right" style="font-size: 0.75rem; opacity: 0.7;"></i>
+                        <i class="fa fa-cog"></i>
+                        <span id="form-service-display"></span>
+                    </div>
+
+                    <form id="study-form" action="{{ path('user_study', {_locale: app.request.locale}) }}" method="post">
+                        <input type="hidden" name="_token" value="{{ csrf_token('user_study_start') }}">
+                        <input type="hidden" name="region_id" id="input-region-id">
+                        <input type="hidden" name="service_id" id="input-service-id">
+
+                        <div class="mb-3" id="study-type-wrapper">
+                            <label for="study_type" class="form-label">{{ "Study type"|trans }} <span class="text-danger">*</span></label>
+                            <select name="study_type_id" id="study_type" class="form-select" required>
+                                <option value="">{{ "Select study type"|trans }}</option>
+                                {% for st in studyTypes %}
+                                    <option value="{{ st.id }}" data-code="{{ st.code|default('') }}">{{ st.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3 d-none" id="unit-number-wrapper" aria-hidden="true">
+                            <label for="unit_number" class="form-label" id="unit-number-label">{{ "Number of people participating or product units"|trans }} <span class="text-danger">*</span></label>
+                            <input type="number" name="unit_number" id="unit_number" class="form-control" min="1" step="1" placeholder="" tabindex="-1">
+                        </div>
+
+                        <div id="fields-per-period" class="mb-3 d-none">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label for="start_date" class="form-label">{{ "Start date"|trans }} <span class="text-danger">*</span></label>
+                                    <input type="date" name="start_date" id="start_date" class="form-control" min="2025-01-01">
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="end_date" class="form-label">{{ "End date"|trans }} <span class="text-danger">*</span></label>
+                                    <input type="date" name="end_date" id="end_date" class="form-control" min="2025-01-01">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="fields-per-unit" class="mb-3 d-none">
+                            <label for="study_date" class="form-label">{{ "Study date"|trans }} <span class="text-danger">*</span></label>
+                            <input type="date" name="study_date" id="study_date" class="form-control" min="2025-01-01">
+                        </div>
+
+                        <div class="mt-4 pt-2">
+                            <button type="submit" class="btn flow-submit-btn btn-primary" id="btn-submit">
+                                <i class="fa fa-play me-2"></i>{{ "Start study"|trans }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var servicesByRegionId = {{ servicesByRegionId|json_encode|raw }};
+            var stepRegions = document.getElementById('step-regions');
+            var stepServices = document.getElementById('step-services');
+            var stepForm = document.getElementById('step-form');
+            var servicesContainer = document.getElementById('services-container');
+            var selectedRegionLabel = document.getElementById('selected-region-label');
+            var formRegionDisplay = document.getElementById('form-region-display');
+            var formServiceDisplay = document.getElementById('form-service-display');
+            var inputRegionId = document.getElementById('input-region-id');
+            var inputServiceId = document.getElementById('input-service-id');
+            var studyTypeSelect = document.getElementById('study_type');
+            var studyTypeWrapper = document.getElementById('study-type-wrapper');
+            var unitNumberWrapper = document.getElementById('unit-number-wrapper');
+            var unitNumberLabel = document.getElementById('unit-number-label');
+            var fieldsPerPeriod = document.getElementById('fields-per-period');
+            var fieldsPerUnit = document.getElementById('fields-per-unit');
+            var labelParticipants = {{ "Number of people participating"|trans|json_encode|raw }};
+            var labelUnits = {{ "Number of product units"|trans|json_encode|raw }};
+            var labelSuffix = ' <span class="text-danger">*</span>';
+
+            var state = {regionId: null, regionName: null, serviceId: null, serviceName: null, serviceIsProductType: false};
+            var stepperItems = document.querySelectorAll('.flow-stepper-item');
+            var dashboardHome = document.getElementById('dashboard-home');
+            var dashboardStudyFlow = document.getElementById('dashboard-study-flow');
+
+            function resetStudyFlowForm() {
+                state = {regionId: null, regionName: null, serviceId: null, serviceName: null, serviceIsProductType: false};
+                document.getElementById('study-form').reset();
+                inputRegionId.value = '';
+                inputServiceId.value = '';
+                studyTypeSelect.value = '';
+                showFieldsForStudyType();
+                goToStep('regions');
+            }
+
+            function openNewStudyFlow() {
+                dashboardHome.classList.add('d-none');
+                dashboardStudyFlow.classList.remove('d-none');
+                resetStudyFlowForm();
+            }
+
+            function backToDashboard() {
+                dashboardStudyFlow.classList.add('d-none');
+                dashboardHome.classList.remove('d-none');
+                resetStudyFlowForm();
+            }
+
+            function updateStepper(step) {
+                var steps = ['regions', 'services', 'form'];
+                var idx = steps.indexOf(step);
+                stepperItems.forEach(function (item, i) {
+                    item.classList.remove('active', 'completed');
+                    if (i < idx) item.classList.add('completed');
+                    else if (i === idx) item.classList.add('active');
+                });
+            }
+
+            function goToStep(step) {
+                [stepRegions, stepServices, stepForm].forEach(function (el) {
+                    el.classList.remove('active');
+                });
+                if (step === 'regions') stepRegions.classList.add('active');
+                else if (step === 'services') stepServices.classList.add('active');
+                else if (step === 'form') stepForm.classList.add('active');
+                updateStepper(step);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function setUnitNumberFieldVisible(visible) {
+                var unitInput = document.getElementById('unit_number');
+                if (visible) {
+                    unitNumberWrapper.classList.remove('d-none');
+                    unitNumberWrapper.setAttribute('aria-hidden', 'false');
+                    unitInput.removeAttribute('tabindex');
+                } else {
+                    unitNumberWrapper.classList.add('d-none');
+                    unitNumberWrapper.setAttribute('aria-hidden', 'true');
+                    unitInput.setAttribute('tabindex', '-1');
+                }
+            }
+
+            function showFieldsForStudyType() {
+                var opt = studyTypeSelect.options[studyTypeSelect.selectedIndex];
+                var code = opt ? (opt.getAttribute('data-code') || '').toUpperCase() : '';
+                setUnitNumberFieldVisible(false);
+                fieldsPerPeriod.classList.add('d-none');
+                fieldsPerUnit.classList.add('d-none');
+                document.querySelectorAll('#unit_number, #fields-per-period input, #fields-per-unit input').forEach(function (i) {
+                    i.removeAttribute('required');
+                    i.value = '';
+                });
+                if (code === 'PER_PERIOD') {
+                    fieldsPerPeriod.classList.remove('d-none');
+                    setUnitNumberFieldVisible(true);
+                    document.getElementById('unit_number').setAttribute('required', 'required');
+                    document.querySelectorAll('#fields-per-period input').forEach(function (i) {
+                        i.setAttribute('required', 'required');
+                    });
+                } else if (code === 'PER_UNIT') {
+                    fieldsPerUnit.classList.remove('d-none');
+                    setUnitNumberFieldVisible(true);
+                    document.getElementById('unit_number').setAttribute('required', 'required');
+                    document.getElementById('study_date').setAttribute('required', 'required');
+                }
+            }
+
+            function setStudyTypeVisibility(hidden) {
+                studyTypeWrapper.classList.toggle('d-none', hidden);
+                studyTypeWrapper.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+            }
+
+            function setStudyTypeByCode(code) {
+                var upperCode = (code || '').toUpperCase();
+                var matchingOption = Array.prototype.find.call(studyTypeSelect.options, function (opt) {
+                    return (opt.getAttribute('data-code') || '').toUpperCase() === upperCode;
+                });
+                if (matchingOption) {
+                    studyTypeSelect.value = matchingOption.value;
+                    return true;
+                }
+                return false;
+            }
+
+            studyTypeSelect.addEventListener('change', showFieldsForStudyType);
+
+            document.querySelectorAll('.dashboard-card[data-region-id]').forEach(function (card) {
+                card.addEventListener('click', function () {
+                    state.regionId = parseInt(this.getAttribute('data-region-id'), 10);
+                    state.regionName = this.getAttribute('data-region-name');
+                    var services = servicesByRegionId[state.regionId] || [];
+                    servicesContainer.innerHTML = '';
+                    var cardsBase = '{{ asset('uploads/cards/') }}';
+                    var serviceFallback = '{{ asset('images/cover.svg') }}';
+                    services.forEach(function (s) {
+                        var col = document.createElement('div');
+                        col.className = 'col-sm-6 col-lg-4 col-xl-4';
+                        var bgUrl = (s.cardPhoto) ? (cardsBase + s.cardPhoto) : serviceFallback;
+                        var bgStyle = ' style="background-image: url(\'' + bgUrl + '\');"';
+                        var serviceDisplayName = (s.name || '') + (s.serviceTypeName ? ' (' + s.serviceTypeName + ')' : '');
+                        var underStudyBadge = s.isUnderStudy ? '<div class="under-study-badge"><i class="fa fa-microscope"></i>' + {{ 'under study'|trans|json_encode|raw }} + '</div>' : '';
+                        var isProductServiceType = ((s.serviceTypeCode || '').trim().toLowerCase() === 'product');
+                        col.innerHTML = '<div class="card dashboard-card"' + bgStyle + ' data-service-id="' + s.id + '" data-service-name="' + (s.name || '').replace(/"/g, '&quot;') + '">' + underStudyBadge + '<div class="card-body"><h5 class="card-title text-white">' + serviceDisplayName + '</h5></div></div>';
+                        col.querySelector('.dashboard-card').addEventListener('click', function () {
+                            state.serviceIsProductType = isProductServiceType;
+                            state.serviceId = parseInt(this.getAttribute('data-service-id'), 10);
+                            state.serviceName = this.getAttribute('data-service-name');
+                            inputRegionId.value = state.regionId;
+                            inputServiceId.value = state.serviceId;
+                            formRegionDisplay.textContent = state.regionName;
+                            formServiceDisplay.textContent = state.serviceName;
+                            selectedRegionLabel.textContent = state.regionName;
+                            unitNumberLabel.innerHTML = (state.serviceIsProductType ? labelUnits : labelParticipants) + labelSuffix;
+                            if (state.serviceIsProductType) {
+                                setStudyTypeVisibility(true);
+                                if (!setStudyTypeByCode('PER_UNIT')) {
+                                    setStudyTypeVisibility(false);
+                                    studyTypeSelect.value = '';
+                                }
+                            } else {
+                                setStudyTypeVisibility(false);
+                                studyTypeSelect.value = '';
+                            }
+                            showFieldsForStudyType();
+                            goToStep('form');
+                        });
+                        servicesContainer.appendChild(col);
+                    });
+                    selectedRegionLabel.textContent = state.regionName;
+                    goToStep('services');
+                });
+            });
+
+            document.getElementById('btn-back-to-regions').addEventListener('click', function () {
+                goToStep('regions');
+            });
+
+            document.getElementById('btn-back-to-services').addEventListener('click', function () {
+                goToStep('services');
+            });
+
+            document.getElementById('btn-restart').addEventListener('click', function () {
+                resetStudyFlowForm();
+            });
+
+            document.getElementById('btn-back-to-dashboard').addEventListener('click', function () {
+                backToDashboard();
+            });
+
+            var btnOpenNewStudy = document.getElementById('btn-open-new-study-flow');
+            btnOpenNewStudy.addEventListener('click', function () {
+                openNewStudyFlow();
+            });
+            btnOpenNewStudy.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openNewStudyFlow();
+                }
+            });
+
+            document.getElementById('study-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var msg = {{ "Are you sure you want to start this study?"|trans|json_encode|raw }};
+                if (!confirm(msg)) return;
+                var code = '';
+                var opt = studyTypeSelect.options[studyTypeSelect.selectedIndex];
+                if (opt) code = (opt.getAttribute('data-code') || '').toUpperCase();
+                if (code === 'PER_UNIT') {
+                    var studyDate = document.getElementById('study_date').value;
+                    if (studyDate) {
+                        var startInput = document.createElement('input');
+                        startInput.type = 'hidden';
+                        startInput.name = 'start_date';
+                        startInput.value = studyDate;
+                        this.appendChild(startInput);
+                        var endInput = document.createElement('input');
+                        endInput.type = 'hidden';
+                        endInput.name = 'end_date';
+                        endInput.value = studyDate;
+                        this.appendChild(endInput);
+                    }
+                }
+                this.submit();
+            });
+        });
+    </script>
+{% endblock %}

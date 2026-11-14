@@ -1,0 +1,9 @@
+{% for label, messages in app.flashes %}
+    {% set alert = label in ['error', 'danger', 'verify_email_error', 'reset_password_error'] ? 'danger' : (label in ['success', 'warning', 'info'] ? label : 'secondary') %}
+    {% for message in messages %}
+        <div class="alert alert-{{ alert }} alert-dismissible" role="alert">
+            <div>{{ message|trans }}</div>
+            <a class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></a>
+        </div>
+    {% endfor %}
+{% endfor %}

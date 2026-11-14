@@ -1,0 +1,430 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ 'Profile'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        /* ── Token Layer ───────────────────────────────── */
+        .profile-page {
+            --pp-primary:       #0d4a82;
+            --pp-primary-light: #1377ab;
+            --pp-green:         #32a200;
+            --pp-green-light:   #a4c400;
+            --pp-muted:         #5e7287;
+            --pp-surface:       #ffffff;
+            --pp-soft-bg:       #f0f7fc;
+            --pp-danger:        #c62828;
+            --pp-danger-light:  #e53935;
+            --pp-border:        color-mix(in srgb, var(--pp-primary) 18%, transparent);
+            --pp-radius:        0.875rem;
+            --pp-transition:    0.22s cubic-bezier(.4,0,.2,1);
+        }
+        [data-bs-theme="dark"] .profile-page {
+            --pp-muted:    #b8c7d8;
+            --pp-surface:  #13263f;
+            --pp-soft-bg:  #0f1f33;
+            --pp-border:   color-mix(in srgb, var(--pp-primary) 32%, transparent);
+        }
+
+        /* ── Container ─────────────────────────────────── */
+        .profile-page .profile-container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* ── Hero ──────────────────────────────────────── */
+        .profile-page .profile-hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, var(--pp-surface) 0%, var(--pp-soft-bg) 100%);
+            border: 1px solid var(--pp-border);
+            border-radius: 1.25rem;
+            padding: 2.5rem 2rem 2rem;
+        }
+        /* Decorative orbs */
+        .profile-page .profile-hero::before,
+        .profile-page .profile-hero::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .profile-page .profile-hero::before {
+            width: 22rem; height: 22rem;
+            top: -8rem; right: -6rem;
+            background: radial-gradient(circle, color-mix(in srgb, var(--pp-primary-light) 18%, transparent), transparent 70%);
+        }
+        .profile-page .profile-hero::after {
+            width: 14rem; height: 14rem;
+            bottom: -5rem; left: -4rem;
+            background: radial-gradient(circle, color-mix(in srgb, var(--pp-green) 14%, transparent), transparent 70%);
+        }
+
+        /* ── Avatar ─────────────────────────────────────── */
+        .profile-page .profile-avatar {
+            width: 5rem; height: 5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--pp-primary) 0%, var(--pp-primary-light) 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; font-weight: 700; color: #fff;
+            box-shadow: 0 8px 24px -8px rgba(13,74,130,.55);
+            margin: 0 auto 1rem;
+            border: 3px solid color-mix(in srgb, var(--pp-primary) 22%, var(--pp-surface));
+            animation: pp-pop-in .45s cubic-bezier(.34,1.56,.64,1) both;
+        }
+        @keyframes pp-pop-in {
+            from { transform: scale(.6); opacity: 0; }
+            to   { transform: scale(1);  opacity: 1; }
+        }
+
+        /* ── Badge ──────────────────────────────────────── */
+        .profile-page .profile-badge {
+            display: inline-flex; align-items: center; gap: .45rem;
+            border-radius: 999px;
+            padding: .35rem .9rem;
+            font-size: .76rem; font-weight: 700;
+            letter-spacing: .05em; text-transform: uppercase;
+            color: var(--pp-primary);
+            background: color-mix(in srgb, var(--pp-primary) 10%, var(--pp-surface));
+            border: 1px solid color-mix(in srgb, var(--pp-primary) 24%, transparent);
+        }
+        [data-bs-theme="dark"] .profile-page .profile-badge {
+            color: #dbeafe;
+            background: color-mix(in srgb, var(--pp-primary) 30%, #13263f);
+            border-color: color-mix(in srgb, var(--pp-primary) 48%, transparent);
+        }
+
+        /* ── Hero text ──────────────────────────────────── */
+        .profile-page .profile-title {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            color: var(--pp-primary);
+            letter-spacing: -.03em;
+        }
+        .profile-page .text-muted { color: var(--pp-muted) !important; }
+
+        /* ── Main card ──────────────────────────────────── */
+        .profile-page .profile-main-card {
+            border: 1px solid var(--pp-border) !important;
+            background: var(--pp-surface);
+            border-radius: 1.25rem !important;
+            box-shadow: 0 20px 50px -30px rgba(13,74,130,.45);
+            transition: box-shadow var(--pp-transition);
+        }
+        [data-bs-theme="dark"] .profile-page .profile-main-card {
+            box-shadow: 0 24px 50px -28px rgba(2,6,23,.85);
+        }
+
+        /* ── Section header strip ───────────────────────── */
+        .profile-page .profile-section-header {
+            display: flex; align-items: center; gap: .65rem;
+            margin-bottom: .25rem;
+        }
+        .profile-page .profile-section-icon {
+            width: 2rem; height: 2rem; border-radius: .55rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .85rem; flex-shrink: 0;
+            background: color-mix(in srgb, var(--pp-primary) 12%, var(--pp-surface));
+            color: var(--pp-primary);
+            border: 1px solid color-mix(in srgb, var(--pp-primary) 18%, transparent);
+        }
+        .profile-page .profile-section-icon.pp-icon-lock {
+            background: color-mix(in srgb, var(--pp-primary-light) 12%, var(--pp-surface));
+            color: var(--pp-primary-light);
+        }
+        .profile-page .profile-section-title {
+            font-size: 1rem; font-weight: 700;
+            color: var(--pp-primary);
+            letter-spacing: -.01em;
+            margin: 0;
+        }
+
+        /* ── Dividers ───────────────────────────────────── */
+        .profile-page .profile-section-divider {
+            border-top: 1px dashed color-mix(in srgb, var(--pp-primary) 25%, transparent);
+        }
+        .profile-page .profile-inner-divider {
+            border: none;
+            border-top: 1px solid color-mix(in srgb, var(--pp-primary) 10%, var(--pp-soft-bg));
+            margin: 1.75rem 0;
+        }
+
+        /* ── Form labels & controls ─────────────────────── */
+        .profile-page .form-label {
+            font-size: .82rem; font-weight: 700;
+            letter-spacing: .01em;
+            color: color-mix(in srgb, var(--pp-primary) 76%, var(--bs-body-color));
+            margin-bottom: .35rem;
+        }
+        .profile-page .form-control {
+            border-color: var(--pp-border);
+            border-radius: var(--pp-radius);
+            min-height: 2.75rem;
+            background: color-mix(in srgb, var(--pp-surface) 90%, var(--pp-soft-bg));
+            transition: border-color var(--pp-transition),
+                        box-shadow var(--pp-transition),
+                        transform var(--pp-transition);
+        }
+        .profile-page .form-control:focus {
+            border-color: var(--pp-primary-light);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--pp-primary) 18%, transparent);
+            transform: translateY(-1px);
+        }
+        [data-bs-theme="dark"] .profile-page .form-control {
+            background: color-mix(in srgb, #0f1f33 80%, var(--pp-surface));
+            color: #e9f1fb;
+        }
+        [data-bs-theme="dark"] .profile-page .form-control::placeholder { color: #9eb2c8; }
+
+        /* ── Password wrapper ───────────────────────────── */
+        .profile-page .pp-pw-wrap {
+            position: relative;
+        }
+        .profile-page .pp-pw-wrap .form-control {
+            padding-right: 3rem;
+        }
+        /* The toggle sits inside .pp-input-wrap, which wraps ONLY the <input> */
+        .profile-page .pp-input-wrap {
+            position: relative;
+        }
+        .profile-page .pp-input-wrap .form-control {
+            padding-right: 3rem;
+        }
+        .profile-page .pp-pw-toggle {
+            position: absolute;
+            right: .75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none; padding: 0;
+            color: var(--pp-muted); cursor: pointer;
+            font-size: 1.15rem; line-height: 1;
+            transition: color var(--pp-transition);
+            z-index: 5;
+            display: flex; align-items: center;
+        }
+        .profile-page .pp-pw-toggle:hover { color: var(--pp-primary); }
+
+        /* ── Save button ────────────────────────────────── */
+        .profile-page .profile-save-btn {
+            background: linear-gradient(135deg, var(--pp-primary) 0%, var(--pp-green) 100%);
+            border: none; color: #fff; font-weight: 600;
+            box-shadow: 0 10px 24px -12px rgba(13,74,130,.5);
+            min-height: 2.85rem;
+            border-radius: var(--pp-radius);
+            letter-spacing: .02em;
+            transition: transform var(--pp-transition),
+                        box-shadow var(--pp-transition),
+                        filter var(--pp-transition);
+        }
+        .profile-page .profile-save-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px -12px rgba(13,74,130,.55);
+            color: #fff;
+        }
+        .profile-page .profile-save-btn:active { transform: translateY(0); }
+
+        /* ── Danger zone ────────────────────────────────── */
+        .profile-page .profile-danger-card {
+            border: 1px solid color-mix(in srgb, var(--pp-danger) 22%, transparent) !important;
+            border-radius: 1rem !important;
+            background: color-mix(in srgb, var(--pp-danger) 4%, var(--pp-surface));
+        }
+        [data-bs-theme="dark"] .profile-page .profile-danger-card {
+            background: color-mix(in srgb, var(--pp-danger) 7%, var(--pp-surface));
+        }
+        .profile-page .profile-danger-title {
+            color: var(--pp-danger) !important;
+        }
+        .profile-page .profile-danger-btn {
+            background: linear-gradient(135deg, var(--pp-danger) 0%, var(--pp-danger-light) 100%);
+            border: none; font-weight: 600;
+            border-radius: var(--pp-radius);
+            box-shadow: 0 8px 18px -10px rgba(198,40,40,.7);
+            transition: transform var(--pp-transition), box-shadow var(--pp-transition), filter var(--pp-transition);
+            color: #fff;
+        }
+        .profile-page .profile-danger-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 22px -10px rgba(198,40,40,.8);
+            color: #fff;
+        }
+
+        /* ── Email pill ─────────────────────────────────── */
+        .profile-page .pp-email-pill {
+            display: inline-flex; align-items: center; gap: .4rem;
+            padding: .2rem .7rem;
+            border-radius: 999px;
+            font-size: .8rem; font-weight: 600;
+            background: color-mix(in srgb, var(--pp-primary) 9%, var(--pp-soft-bg));
+            color: var(--pp-primary);
+            border: 1px solid color-mix(in srgb, var(--pp-primary) 18%, transparent);
+            margin-left: .4rem;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="page-content py-5">
+    <div class="container-fluid px-4 px-lg-5">
+        <div class="profile-page">
+            <div class="profile-container">
+
+                {# ── Flash Messages ─────────────────────── #}
+                {% for message in app.flashes('error') %}
+                    <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-3" role="alert">
+                        <i class="bx bx-error-circle me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3" role="alert">
+                        <i class="bx bx-check-circle me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+
+                {# ── Hero ───────────────────────────────── #}
+                <div class="profile-hero text-center mb-4">
+                    <div class="profile-avatar" id="pp-avatar" aria-hidden="true">
+                        {{ (app.user.firstName ?? app.user.email ?? 'U')|first|upper }}
+                    </div>
+                    <span class="profile-badge mb-3">
+                        <i class="bx bx-user-circle" aria-hidden="true"></i>
+                        {{ 'Account center'|trans }}
+                    </span>
+                    <h1 class="fw-bold profile-title mb-1">My Profile</h1>
+                    <p class="text-muted mb-0">Update your account information and password.</p>
+                </div>
+
+                {# ── Main Card ──────────────────────────── #}
+                <div class="card border-0 profile-main-card">
+                    <div class="card-body p-4 p-lg-5">
+
+                        {# Account Info ─────────────────── #}
+                        <div class="profile-section-header mb-1">
+                            <span class="profile-section-icon"><i class="bx bx-id-card"></i></span>
+                            <h5 class="profile-section-title">Account information</h5>
+                            {% if app.user.email %}
+                                <span class="pp-email-pill ms-auto">
+                                    <i class="bx bx-envelope"></i>{{ app.user.email }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <p class="text-muted small mb-4 ps-1">Manage your personal details below.</p>
+
+                        {{ form_start(profileForm, {'attr': {'class': 'row g-3'}}) }}
+
+                        <div class="col-md-6">
+                            {{ form_row(profileForm.first_name, {
+                                'attr': {'class': 'form-control', 'placeholder': 'e.g. Jane'},
+                                'label': 'First name (optional)'
+                            }) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_row(profileForm.last_name, {
+                                'attr': {'class': 'form-control', 'placeholder': 'e.g. Smith'},
+                                'label': 'Last name (optional)'
+                            }) }}
+                        </div>
+
+                        <div class="col-12">
+                            <hr class="profile-inner-divider">
+                            <div class="profile-section-header mb-1">
+                                <span class="profile-section-icon pp-icon-lock"><i class="bx bx-lock"></i></span>
+                                <h5 class="profile-section-title">Change password</h5>
+                            </div>
+                            <p class="text-muted small mb-3 ps-1">
+                                Leave the fields below empty if you do not want to change your password.
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form_label(profileForm.plainPassword.first, 'New password', {'label_attr': {'class': 'form-label'}}) }}
+                            <div class="pp-input-wrap">
+                                {{ form_widget(profileForm.plainPassword.first, {
+                                    'attr': {'class': 'form-control', 'placeholder': '••••••••••'}
+                                }) }}
+                                <button type="button" class="pp-pw-toggle" onclick="ppTogglePw(this)" aria-label="Show/hide password">
+                                    <i class="bx bx-show"></i>
+                                </button>
+                            </div>
+                            {{ form_errors(profileForm.plainPassword.first) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(profileForm.plainPassword.second, 'Repeat new password', {'label_attr': {'class': 'form-label'}}) }}
+                            <div class="pp-input-wrap">
+                                {{ form_widget(profileForm.plainPassword.second, {
+                                    'attr': {'class': 'form-control', 'placeholder': '••••••••••'}
+                                }) }}
+                                <button type="button" class="pp-pw-toggle" onclick="ppTogglePw(this)" aria-label="Show/hide password">
+                                    <i class="bx bx-show"></i>
+                                </button>
+                            </div>
+                            {{ form_errors(profileForm.plainPassword.second) }}
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn profile-save-btn w-100">
+                                <i class="bx bx-save me-2"></i>Save changes
+                            </button>
+                        </div>
+
+                        {{ form_end(profileForm) }}
+
+                        {# ── Danger Zone ─────────────────── #}
+                        <div class="mt-4 pt-4 profile-section-divider">
+                            <div class="card profile-danger-card mt-4 border-0">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <span class="profile-section-icon" style="background:color-mix(in srgb,#c62828 12%,var(--pp-surface));color:#c62828;border-color:color-mix(in srgb,#c62828 22%,transparent);flex-shrink:0;margin-top:.1rem;">
+                                            <i class="bx bx-error"></i>
+                                        </span>
+                                        <div class="flex-grow-1">
+                                            <h5 class="mb-1 profile-danger-title fw-bold" style="font-size:1rem;">Danger Zone</h5>
+                                            <p class="text-muted small mb-3">
+                                                Deactivating your account will revoke all access. You will need to create a new account and all previous studies will be lost permanently.
+                                            </p>
+                                            <form method="post"
+                                                  action="{{ path('app_profile_deactivate', {'_locale': app.request.locale}) }}"
+                                                  onsubmit="return confirm('Are you sure you want to deactivate your account?\n\nBy deactivating your account you will lose all access and previous studies.');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('deactivate' ~ app.user.id) }}">
+                                                <button type="submit" class="btn profile-danger-btn">
+                                                    <i class="bx bx-power-off me-2"></i>Deactivate Account
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        /* Password visibility toggle — resolve input from wrapper (Symfony emits its own id first, so custom id in attr never wins). */
+        function ppTogglePw(btn) {
+            const wrap = btn.closest('.pp-input-wrap');
+            if (!wrap) return;
+            const input = wrap.querySelector('input[type="password"], input[type="text"]');
+            if (!input) return;
+            const showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = showing ? 'bx bx-show' : 'bx bx-hide';
+            }
+        }
+    </script>
+{% endblock %}
+

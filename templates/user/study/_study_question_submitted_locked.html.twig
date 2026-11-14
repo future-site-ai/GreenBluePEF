@@ -1,0 +1,10 @@
+{# Shown when the study status is submitted: no editable forms, no AJAX saves. #}
+<div class="study-question-submitted-lock text-center px-3 py-4 py-md-5">
+    <div class="rounded-circle study-question-lock-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 3.5rem; height: 3.5rem;">
+        <i class="fa fa-lock fs-4" aria-hidden="true"></i>
+    </div>
+    <p class="fw-semibold text-body mb-2">{{ 'This study has been submitted.'|trans }}</p>
+    <p class="small text-muted mb-0 mx-auto" style="max-width: 28rem;">
+        {{ 'Your answers are locked and cannot be changed. They are stored in your study history.'|trans }}
+    </p>
+</div>

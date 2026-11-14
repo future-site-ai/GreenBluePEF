@@ -1,0 +1,44 @@
+{% extends 'layouts/auth.html.twig' %}
+{% block title %}{{ 'Login'|trans }}{% endblock %}
+{% block auth_card %}
+    <h2 class="h2 text-center mb-4">{{ 'Log in to your account'|trans }}</h2>
+    {% if error %}
+        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
+    {% if app.user %}
+        <div class="alert alert-info">
+            {{ 'You are logged in as'|trans }} {{ app.user.userIdentifier }},
+            <a href="{{ path('app_logout', {'_locale': app.request.locale}) }}">{{ 'Logout'|trans }}</a>
+        </div>
+    {% endif %}
+    <form method="post" autocomplete="off" novalidate>
+        <div class="mb-3">
+            <label class="form-label" for="username">{{ 'Email'|trans }}</label>
+            <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus placeholder="you@example.org">
+        </div>
+        <div class="mb-2">
+            <label class="form-label" for="password">
+                {{ 'Password'|trans }}
+                <span class="form-label-description"><a href="{{ path('app_forgot_password_request', {'_locale': app.request.locale}) }}">{{ 'Forgot password?'|trans }}</a></span>
+            </label>
+            <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <div class="mb-2">
+            <label class="form-check">
+                <input type="checkbox" class="form-check-input" name="_remember_me">
+                <span class="form-check-label">{{ 'Remember me on this device'|trans }}</span>
+            </label>
+        </div>
+        <div class="form-footer">
+            <button type="submit" class="btn btn-primary w-100">{{ 'Sign in'|trans }}</button>
+        </div>
+    </form>
+{% endblock %}
+{% block auth_after %}
+    {% if registration_enabled %}
+        <div class="text-center text-secondary mt-3">
+            {{ "Don't have an account yet?"|trans }} <a href="{{ path('app_register', {'_locale': app.request.locale}) }}">{{ 'Sign up'|trans }}</a>
+        </div>
+    {% endif %}
+{% endblock %}

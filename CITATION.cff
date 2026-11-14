@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use GreenBluePEF, please cite it as below, and cite the data sources of the emission factors you used (see DATA_SOURCES.md)."
+title: "GreenBluePEF: open-source climate footprint calculator for tourism services and local products"
+type: software
+authors:
+  - name: "Future Site"
+    website: "https://futuresite.it"
+repository-code: "https://github.com/future-site-ai/greenbluepef"
+license: MIT
+version: "1.0.0"
+date-released: "2026-11-14"
+keywords:
+  - carbon footprint
+  - product environmental footprint
+  - PEF
+  - sustainable tourism
+  - emission factors
+  - life cycle assessment
+abstract: >-
+  GreenBluePEF estimates the greenhouse-gas emissions (kg CO2 eq) of tourism services and local products from
+  short questionnaires (travel, energy, water, waste, equipment, fuel, products), using openly licensed
+  emission factors (UK DESNZ 2025, Ember, IPCC, Our World in Data) whose source and licence are shown for every value.
+  Developed within the ecoRoute project, funded by the European Union.

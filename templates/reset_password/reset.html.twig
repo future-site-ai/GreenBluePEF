@@ -1,0 +1,21 @@
+{% extends 'layouts/auth.html.twig' %}
+{% block title %}{{ 'Reset your password'|trans }}{% endblock %}
+{% block auth_card %}
+    <h2 class="h2 text-center mb-3">{{ 'Choose a new password'|trans }}</h2>
+    {{ form_start(resetForm) }}
+        {{ form_errors(resetForm.plainPassword) }}
+        <div class="mb-3">
+            {{ form_label(resetForm.plainPassword.first, null, {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(resetForm.plainPassword.first, {'attr': {'class': 'form-control', 'autocomplete': 'new-password'}}) }}
+            {{ form_errors(resetForm.plainPassword.first) }}
+        </div>
+        <div class="mb-3">
+            {{ form_label(resetForm.plainPassword.second, null, {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(resetForm.plainPassword.second, {'attr': {'class': 'form-control', 'autocomplete': 'new-password'}}) }}
+            {{ form_errors(resetForm.plainPassword.second) }}
+        </div>
+        <div class="form-footer">
+            <button class="btn btn-primary w-100" type="submit">{{ 'Reset password'|trans }}</button>
+        </div>
+    {{ form_end(resetForm) }}
+{% endblock %}

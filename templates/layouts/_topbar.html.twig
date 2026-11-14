@@ -1,0 +1,23 @@
+<header class="navbar navbar-expand-md d-none d-lg-flex d-print-none">
+    <div class="container-xl">
+        <div class="navbar-nav flex-row ms-auto">
+            {% if app.user %}
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="{{ 'Open user menu'|trans }}">
+                        <span class="avatar avatar-sm">{{ (app.user.firstName|default(app.user.email))|first|upper }}</span>
+                        <div class="d-none d-xl-block ps-2">
+                            <div>{{ app.user.firstName|default(app.user.email) }} {{ app.user.lastName|default('') }}</div>
+                            <div class="mt-1 small text-secondary">{{ is_granted('ROLE_ADMIN') ? 'Administrator'|trans : 'User'|trans }}</div>
+                        </div>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                        {% if not is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('app_profile', {'_locale': app.request.locale}) }}" class="dropdown-item">{{ 'Profile'|trans }}</a>
+                        {% endif %}
+                        <a href="{{ path('app_logout', {'_locale': app.request.locale}) }}" class="dropdown-item">{{ 'Logout'|trans }}</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</header>

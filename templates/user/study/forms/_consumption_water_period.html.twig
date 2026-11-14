@@ -1,0 +1,281 @@
+{% set readOnly = readOnly ?? false %}
+{% set water_options = [
+    { label: 'Rain‑water harvesting on‑site'|trans, id: 'rain_harvest', imported: 0 },
+    { label: 'Municipal / local supply'|trans, id: 'municipal', imported: 0 },
+    { label: 'Desalinated seawater'|trans, id: 'desalinated', imported: 0 },
+    { label: 'Imported from mainland'|trans, id: 'imported_mainland', imported: 1 },
+] %}
+
+<div
+    class="study-consumption-water card shadow-sm border-0 mb-4"
+    data-study-consumption-water-form
+    data-study-form-readonly="{{ readOnly ? '1' : '0' }}"
+    data-instance-id="{{ instanceId }}"
+    data-study-id="{{ studyId }}"
+    data-form-code="{{ formCode }}"
+    data-service-question-id="{{ serviceQuestionId }}"
+    data-csrf="{{ csrf_token('study_process_form') }}"
+    data-submit-url="{{ path('user_study_form_submit', {id: studyId, _locale: app.request.locale}) }}"
+    data-trans-saving="{{ 'Saving…'|trans }}"
+    data-trans-saved="{{ 'All changes saved'|trans }}"
+    data-trans-sync-hint="{{ 'Changes sync automatically'|trans }}"
+    data-initial-data="{{ initialData|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') }}"
+>
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="mb-0 fw-semibold">{{ 'Water consumption'|trans }}</h5>
+        <span class="text-muted study-form-autosave-status" data-consumption-water-autosave-status aria-live="polite"></span>
+    </div>
+    <div class="card-body px-4 py-3">
+        <div class="row mb-4 align-items-end g-3">
+            <div class="col-md-6">
+                <label for="{{ instanceId }}-water-source" class="form-label">{{ 'Water source'|trans }}</label>
+                <select id="{{ instanceId }}-water-source" class="form-select" data-consumption-water-source>
+                    {% for opt in water_options %}
+                        <option value="{{ opt.id }}" data-imported="{{ opt.imported }}">{{ opt.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="{{ instanceId }}-water-amount" class="form-label">{{ 'Total water consumption (m³)'|trans }}</label>
+                <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                    class="form-control"
+                    id="{{ instanceId }}-water-amount"
+                    data-consumption-water-m3
+                >
+            </div>
+            <div class="col-md-6 d-none" data-consumption-water-distance-wrap>
+                <label for="{{ instanceId }}-imported-distance" class="form-label">{{ 'Distance from where water imported (km)'|trans }}</label>
+                <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                    class="form-control"
+                    id="{{ instanceId }}-imported-distance"
+                    data-consumption-water-distance
+                >
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-lg-8">
+                <div class="card border bg-light bg-opacity-50">
+                    <div class="card-body py-3">
+                        <p class="text-muted mb-2 study-form-impact-label">{{ 'Water impact'|trans }}</p>
+                        <p class="mb-0 fs-4 fw-semibold text-primary">
+                            <span data-consumption-water-impact>0</span>
+                            <span class="fs-6 fw-normal text-body">(kgCO<sub>2</sub>eq)</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-danger py-2 mt-3 mb-0 d-none rounded-3" data-consumption-water-error role="alert"></div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var root = document.querySelector('[data-study-consumption-water-form][data-instance-id="{{ instanceId }}"]');
+        if (!root) return;
+
+        var AUTOSAVE_MS = 500;
+
+        var sourceSelect = root.querySelector('[data-consumption-water-source]');
+        var m3Input = root.querySelector('[data-consumption-water-m3]');
+        var distanceInput = root.querySelector('[data-consumption-water-distance]');
+        var distanceWrap = root.querySelector('[data-consumption-water-distance-wrap]');
+        var impactEl = root.querySelector('[data-consumption-water-impact]');
+
+        function setStatus(mode, errorMessage) {
+            var st = root.querySelector('[data-consumption-water-autosave-status]');
+            if (!st) return;
+            st.classList.remove('text-success', 'text-danger', 'text-muted');
+            if (mode === 'saving') {
+                st.textContent = root.dataset.transSaving || 'Saving...';
+                st.classList.add('text-muted');
+            } else if (mode === 'saved') {
+                st.textContent = root.dataset.transSaved || 'Saved';
+                st.classList.add('text-success');
+            } else if (mode === 'error') {
+                st.textContent = errorMessage || 'Error';
+                st.classList.add('text-danger');
+            } else {
+                st.textContent = root.dataset.transSyncHint || '';
+                st.classList.add('text-muted');
+            }
+        }
+
+        function selectedImported() {
+            if (!sourceSelect || sourceSelect.selectedIndex < 0) return 0;
+            var opt = sourceSelect.options[sourceSelect.selectedIndex];
+            var v = opt.getAttribute('data-imported');
+            return (v === '1' || v === 1) ? 1 : 0;
+        }
+
+        function getWaterSource() {
+            return sourceSelect ? String(sourceSelect.value || '') : '';
+        }
+
+        function getM3() {
+            var v = m3Input ? parseFloat(m3Input.value) : NaN;
+            if (isNaN(v) || v < 0) return 0;
+            return v;
+        }
+
+        function getDistanceKm() {
+            if (selectedImported() !== 1) return 0;
+            var v = distanceInput ? parseFloat(distanceInput.value) : NaN;
+            if (isNaN(v) || v < 0) return 0;
+            return v;
+        }
+
+        function syncImportedUi() {
+            var imp = selectedImported();
+            if (distanceWrap) {
+                if (imp === 1) {
+                    distanceWrap.classList.remove('d-none');
+                } else {
+                    distanceWrap.classList.add('d-none');
+                    if (distanceInput) distanceInput.value = '0';
+                }
+            }
+        }
+
+        function applyServerPayload(json) {
+            if (!impactEl || !json || !json.payload || json.payload.form !== 'consumption_water') return;
+            if (json.payload.impactKg != null) {
+                var x = parseFloat(json.payload.impactKg);
+                impactEl.textContent = isNaN(x) ? '0' : x.toFixed(2);
+            }
+        }
+
+        function buildRows() {
+            return [{
+                waterSource: getWaterSource(),
+                waterM3: getM3(),
+                distanceKm: getDistanceKm()
+            }];
+        }
+
+        function fillFromInitial() {
+            var raw = root.dataset.initialData || '{}';
+            var data = {};
+            try {
+                data = JSON.parse(raw);
+            } catch (e) {
+                data = {};
+            }
+            if (!data || typeof data !== 'object') return;
+
+            if (sourceSelect && data.waterSource) {
+                var code = String(data.waterSource);
+                for (var i = 0; i < sourceSelect.options.length; i++) {
+                    if (sourceSelect.options[i].value === code) {
+                        sourceSelect.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+            if (m3Input && data.waterM3 != null && data.waterM3 !== '') {
+                var m = parseFloat(data.waterM3);
+                m3Input.value = isNaN(m) ? '0' : String(m);
+            }
+            if (distanceInput && data.distanceKm != null && data.distanceKm !== '') {
+                var d = parseFloat(data.distanceKm);
+                distanceInput.value = isNaN(d) ? '0' : String(d);
+            }
+            syncImportedUi();
+        }
+
+        function scheduleSave() {
+            clearTimeout(root._consumptionWaterSaveTimer);
+            root._consumptionWaterSaveTimer = setTimeout(performSave, AUTOSAVE_MS);
+        }
+
+        function performSave() {
+            var err = root.querySelector('[data-consumption-water-error]');
+            if (err) err.classList.add('d-none');
+            syncImportedUi();
+            setStatus('saving');
+            fetch(root.dataset.submitUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({
+                    _token: root.dataset.csrf,
+                    formCode: root.dataset.formCode,
+                    studyId: parseInt(root.dataset.studyId, 10),
+                    serviceQuestionId: parseInt(root.dataset.serviceQuestionId, 10),
+                    rows: buildRows()
+                })
+            }).then(function (r) {
+                return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
+            }).then(function (res) {
+                if (res.ok && res.json) {
+                    applyServerPayload(res.json);
+                    setStatus('saved');
+                    clearTimeout(root._consumptionWaterSavedHintTimer);
+                    root._consumptionWaterSavedHintTimer = setTimeout(function () { setStatus('hint'); }, 2000);
+                    return;
+                }
+                var msg = (res.json && res.json.error) ? res.json.error : ('HTTP ' + res.status);
+                if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+                setStatus('error', msg);
+            }).catch(function (e) {
+                var msg = String((e && e.message) || 'Network error');
+                if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+                setStatus('error', msg);
+            });
+        }
+
+        if (root.dataset.studyFormReadonly === '1') {
+            fillFromInitial();
+            var rawRo = root.dataset.initialData || '{}';
+            var dataRo = {};
+            try { dataRo = JSON.parse(rawRo); } catch (e) { dataRo = {}; }
+            var impactFromDb = dataRo && dataRo.impactKg != null ? parseFloat(dataRo.impactKg) : NaN;
+            if (impactEl) {
+                if (!isNaN(impactFromDb)) {
+                    impactEl.textContent = impactFromDb.toFixed(2);
+                } else {
+                    var W_FACTORS = { rain_harvest: 0.059, municipal: 0.344, desalinated: 1.5, imported_mainland: 0.334 };
+                    var IMP = { rain_harvest: 0, municipal: 0, desalinated: 0, imported_mainland: 1 };
+                    var src = sourceSelect ? String(sourceSelect.value || '') : '';
+                    var m3 = m3Input ? parseFloat(m3Input.value) : NaN;
+                    if (isNaN(m3) || m3 < 0) m3 = 0;
+                    var dist = distanceInput ? parseFloat(distanceInput.value) : NaN;
+                    if (isNaN(dist) || dist < 0) dist = 0;
+                    var wf = W_FACTORS[src] || 0;
+                    var total = wf * m3;
+                    if (IMP[src] === 1) total += 0.011 * dist;
+                    impactEl.textContent = isNaN(total) ? '0' : total.toFixed(2);
+                }
+            }
+            root.querySelectorAll('input, select, button').forEach(function (el) {
+                el.disabled = true;
+            });
+            var stRo = root.querySelector('[data-consumption-water-autosave-status]');
+            if (stRo) stRo.classList.add('d-none');
+            return;
+        }
+
+        fillFromInitial();
+        setStatus('hint');
+        scheduleSave();
+
+        if (sourceSelect) {
+            sourceSelect.addEventListener('change', function () { syncImportedUi(); scheduleSave(); });
+        }
+        if (m3Input) {
+            m3Input.addEventListener('input', scheduleSave);
+            m3Input.addEventListener('change', scheduleSave);
+        }
+        if (distanceInput) {
+            distanceInput.addEventListener('input', scheduleSave);
+            distanceInput.addEventListener('change', scheduleSave);
+        }
+    })();
+</script>

@@ -1,0 +1,46 @@
+{{ form_start(form) }}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.name, 'Name'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set nameClass = form.name.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.name, {'attr': {'class': nameClass, 'placeholder': 'Name'|trans}}) }}
+            {% if not form.name.vars.valid %}
+                {% for error in form.name.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.code, 'Code'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set codeClass = form.code.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.code, {'attr': {'class': codeClass, 'placeholder': 'Code'|trans}}) }}
+            {% if not form.code.vars.valid %}
+                {% for error in form.code.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="mb-5 mt-5">
+            {{ form_label(form.description, 'Description'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.description, {'attr': {'class': 'text-black', 'placeholder': 'Description'|trans}}) }}
+        </div>
+    </div>
+</div>
+
+<div>
+    <button type="submit" class="btn btn-primary w-md">{{ button_label|default('Save') }}</button>
+</div>
+{{ form_end(form) }}

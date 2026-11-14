@@ -1,0 +1,62 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Study Result"|trans }}{% endblock %}
+{% block stylesheets %}
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Study Result'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_study_result_new') }}">
+                                <i class="fa fa-building mx-2"></i>
+                                {{ "Create New Study Result"|trans }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Study"|trans }}</th>
+                            <th>{{ "Impact Category"|trans }}</th>
+                            <th>{{ "Total Value"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for study_result in study_results %}
+                            <tr>
+                                <td>{{ study_result.id }}</td>
+                                <td>{{ study_result.study ? study_result.study.name : '' }}</td>
+                                <td>{{ study_result.impactCategory ? study_result.impactCategory.name : '' }}</td>
+                                <td>{{ study_result.totalValue }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+                                        <a href="{{ path('app_study_result_edit', {'id': study_result.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+{% endblock %}

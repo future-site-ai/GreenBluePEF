@@ -1,0 +1,21 @@
+{% extends 'layouts/layouts-without-nav.html.twig' %}
+{% block content %}
+<div class="page page-center">
+    <div class="container container-tight py-4">
+        <div class="text-center mb-4 auth-logo">
+            <a href="{{ path('home_page') }}"><img src="{{ asset('images/logo-long.png') }}" alt="{{ app_name }}"></a>
+        </div>
+        {% include 'layouts/_flashes.html.twig' %}
+        <div class="card card-md">
+            <div class="card-body">
+                {% block auth_card %}{% endblock %}
+            </div>
+        </div>
+        {% block auth_after %}{% endblock %}
+        <div class="text-center text-secondary small mt-4">
+            <a href="{{ path('app_privacy', {'_locale': app.request.locale|default('en')}) }}">{{ 'Privacy'|trans }}</a>
+            &middot; {{ app_name }} &middot; {{ 'Open-source software (MIT)'|trans }}
+        </div>
+    </div>
+</div>
+{% endblock %}

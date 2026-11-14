@@ -1,0 +1,10 @@
+<label for="region-city-select" class="form-label">{{ "City"|trans }}</label>
+<div class="w-100">
+<select name="city" id="region-city-select" class="select2 form-control w-100" data-placeholder="{{ "Select a city or add new"|trans }}" style="width: 100%">
+    <option value="">{{ "Select a city"|trans }}</option>
+    <option value="__new__">{{ "--- Add new city ---"|trans }}</option>
+    {% for city in cities %}
+        <option value="{{ city.id }}"{% if selected_city_id is defined and selected_city_id == city.id %} selected="selected"{% endif %}>{{ city.city }}{% if city.countryIso2 %} ({{ city.countryIso2 }}){% endif %}</option>
+    {% endfor %}
+</select>
+</div>

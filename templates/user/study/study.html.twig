@@ -1,0 +1,1679 @@
+{% extends 'layouts/base.html.twig' %}
+{% set submit_confirm %}
+{{ 'Are you sure you want to submit this study?'|trans }}
+
+{{ 'After submitting, you will not be able to change any of the values you entered.'|trans }}
+
+{{ 'You can keep this study as a draft for as long as you need. Submit only when you are sure the work is complete and you are ready to save it permanently in your study history.'|trans }}
+{% endset %}
+{% block title %}{{ "Study"|trans }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/dist/leaflet.css') }}">
+    <style>
+        .study-process-page {
+            --study-process-accent: #0d4a82;
+            --study-process-accent-light: #1377ab;
+            --study-process-success: #32a200;
+            --study-process-success-light: #a4c400;
+            --study-process-surface: rgba(var(--bs-primary-rgb), 0.04);
+            font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+        }
+        .study-process-page .study-process-hero--cover {
+            position: relative;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            min-height: clamp(17rem, 42vw, 17rem);
+            box-shadow:
+                0 1.25rem 2.5rem rgba(15, 23, 42, 0.18),
+                0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+        }
+        .study-process-page .study-process-hero-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transform: scale(1.02);
+            transition: transform 0.6s ease;
+        }
+        .study-process-page .study-process-hero--cover:hover .study-process-hero-bg {
+            transform: scale(1.06);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .study-process-page .study-process-hero-bg {
+                transition: none;
+            }
+            .study-process-page .study-process-hero--cover:hover .study-process-hero-bg {
+                transform: scale(1.02);
+            }
+        }
+        .study-process-page .study-process-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(180deg, rgba(8, 15, 35, 0.55) 0%, rgba(8, 15, 35, 0.25) 38%, rgba(8, 15, 35, 0.82) 100%),
+                linear-gradient(90deg, rgba(8, 15, 35, 0.65) 0%, transparent 55%);
+            pointer-events: none;
+        }
+        .study-process-page .study-process-hero-stamp {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.2rem;
+            min-width: 5.5rem;
+            padding: 0.55rem 0.75rem 0.6rem;
+            border-radius: 0.25rem;
+            border-width: 3px;
+            border-style: dashed;
+            transform: rotate(-10deg);
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-align: center;
+            line-height: 1.2;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+            pointer-events: none;
+        }
+        .study-process-page .study-process-hero-stamp i {
+            font-size: 1.4rem;
+            line-height: 1;
+            margin-bottom: 0.1rem;
+        }
+        .study-process-page .study-process-hero-stamp span {
+            display: block;
+            max-width: 8.5rem;
+        }
+        .study-process-page .study-process-hero-stamp--submitted {
+            color: #fff;
+            background: linear-gradient(145deg, rgba(50, 162, 0, 0.95), rgba(33, 122, 1, 0.92));
+            border-color: rgba(255, 255, 255, 0.55);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        .study-process-page .study-process-hero-stamp--draft {
+            color: #fff;
+            background: linear-gradient(145deg, rgba(217, 119, 6, 0.95), rgba(180, 83, 9, 0.92));
+            border-color: rgba(255, 255, 255, 0.45);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        @media (max-width: 575.98px) {
+            .study-process-page .study-process-hero-stamp {
+                top: 0.65rem;
+                right: 0.65rem;
+                min-width: 4.75rem;
+                padding: 0.45rem 0.55rem 0.5rem;
+                font-size: 0.62rem;
+            }
+            .study-process-page .study-process-hero-stamp i {
+                font-size: 1.15rem;
+            }
+        }
+        .study-process-page .study-process-hero-inner {
+            position: relative;
+            z-index: 2;
+            min-height: inherit;
+            display: flex;
+            flex-direction: column;
+            padding: 1.35rem 1.5rem 1.75rem;
+        }
+        @media (min-width: 768px) {
+            .study-process-page .study-process-hero-inner {
+                padding: 1.75rem 2rem 2.25rem;
+            }
+        }
+        .study-process-page .study-process-hero-content {
+            margin-top: auto;
+            width: 100%;
+        }
+        .study-process-page .study-process-hero-titleblock {
+            max-width: 53rem;
+        }
+        .study-process-page .study-process-hero-actions {
+            margin-top: 1.35rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem 1rem;
+        }
+        .study-process-page .study-process-hero-actions .btn {
+            font-size: 0.95rem;
+            padding: 0.55rem 1.35rem;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        }
+        .study-process-page .study-process-hero-back {
+            color: #fff !important;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .study-process-page .study-process-hero-back:hover {
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: #fff !important;
+        }
+        .study-process-page .study-process-hero-submit {
+            color: #fff !important;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(50, 162, 0, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            font-weight: 600;
+        }
+        .study-process-page .study-process-hero-submit:hover {
+            background: rgba(164, 196, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.65);
+            color: #fff !important;
+        }
+        .study-process-page .study-process-hero-kicker {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.72);
+            margin-bottom: 0.5rem;
+        }
+        .study-process-page .study-process-hero h1 {
+            font-size: clamp(1.65rem, 4vw, 2.25rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: #fff;
+            line-height: 1.15;
+            margin-bottom: 0.65rem;
+            text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+        }
+        .study-process-page .study-process-hero-service {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 0.5rem;
+        }
+        .study-process-page .study-process-hero-service i {
+            opacity: 0.85;
+            font-size: 0.85rem;
+        }
+        .study-process-page .study-process-meta {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.82);
+            margin-bottom: 0;
+        }
+        .study-process-page .study-process-meta strong {
+            color: #fff;
+            font-weight: 600;
+        }
+        .study-process-page .study-process-meta-dates {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.78);
+            margin-top: 0.35rem;
+            margin-bottom: 0;
+        }
+
+        /* Hero under study badge */
+        .hero-under-study-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255, 193, 7, 0.95);
+            color: #000;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+            margin-left: 0.75rem;
+            vertical-align: middle;
+            animation: heroBadgePulse 2s infinite;
+        }
+
+        .hero-under-study-badge i {
+            font-size: 0.95rem;
+        }
+
+        @keyframes heroBadgePulse {
+            0% { transform: scale(1); box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3); }
+            50% { transform: scale(1.03); box-shadow: 0 6px 20px rgba(255, 193, 7, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3); }
+        }
+        .study-process-page .study-process-category {
+            margin-bottom: 2rem;
+        }
+        .study-process-page .study-process-category-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--bs-secondary-color);
+            margin-bottom: 0.75rem;
+            padding-left: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .study-process-page .study-process-category-title::before {
+            content: '';
+            width: 3px;
+            height: 1rem;
+            border-radius: 2px;
+            background: var(--study-process-accent);
+        }
+        .study-process-page .study-process-category-nav-wrap {
+            --study-cat-nav-max-side: min(11rem, 28vw);
+            --study-cat-nav-max-center: min(17rem, 48vw);
+        }
+        .study-process-page .study-process-category-nav-sticky {
+            position: sticky;
+            top: 0;
+            z-index: 1015;
+            padding-top: 0.85rem;
+            padding-bottom: 0.85rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(
+                180deg,
+                color-mix(in srgb, var(--bs-body-bg) 94%, transparent) 0%,
+                var(--bs-body-bg) 40%,
+                var(--bs-body-bg) 100%
+            );
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid color-mix(in srgb, var(--study-process-accent) 18%, var(--bs-border-color));
+            box-shadow:
+                0 12px 40px -18px rgba(15, 23, 42, 0.35),
+                0 1px 0 rgba(255, 255, 255, 0.45) inset;
+        }
+        .study-process-page .study-process-category-nav-wrap--footer {
+            padding-top: 1rem;
+            padding-bottom: 0.25rem;
+            margin-top: 0.5rem;
+            border-top: 1px dashed color-mix(in srgb, var(--bs-secondary-color) 35%, transparent);
+            border-bottom: none;
+            background: transparent;
+            backdrop-filter: none;
+            box-shadow: none;
+        }
+        .study-process-page .study-process-category-nav {
+            width: 100%;
+            max-width: 44rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .study-process-page .study-process-category-nav-capsule {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            width: 100%;
+            padding: 0.35rem;
+            border-radius: 100vmax;
+            background: linear-gradient(
+                145deg,
+                color-mix(in srgb, var(--bs-body-bg) 88%, rgba(var(--bs-primary-rgb), 0.12)) 0%,
+                color-mix(in srgb, var(--bs-body-bg) 96%, rgba(var(--bs-primary-rgb), 0.06)) 100%
+            );
+            border: 1px solid color-mix(in srgb, var(--study-process-accent) 22%, var(--bs-border-color-translucent));
+            box-shadow:
+                0 4px 6px -1px rgba(15, 23, 42, 0.07),
+                0 16px 32px -12px rgba(var(--bs-primary-rgb), 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.65);
+            overflow: hidden;
+        }
+        .study-process-page .study-process-category-nav-capsule::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                120% 80% at 50% -20%,
+                rgba(var(--bs-primary-rgb), 0.13),
+                transparent 55%
+            );
+            pointer-events: none;
+        }
+        .study-process-page .study-process-category-nav-list {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: center;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            gap: 0.35rem;
+            width: 100%;
+        }
+        .study-process-page .study-process-category-nav-list .page-item {
+            margin: 0;
+            display: flex;
+            align-items: stretch;
+        }
+        .study-process-page .study-process-category-nav-list .page-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            min-height: 2.85rem;
+            padding: 0.55rem 1rem;
+            border: none;
+            border-radius: 100vmax;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.94rem;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: var(--bs-body-color);
+            background: transparent;
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease,
+                color 0.2s ease,
+                opacity 0.2s ease;
+        }
+        .study-process-page .study-process-category-nav-list [data-study-cat-prev] .page-link,
+        .study-process-page .study-process-category-nav-list [data-study-cat-next] .page-link {
+            padding-left: 0.95rem;
+            padding-right: 0.95rem;
+            color: color-mix(in srgb, var(--study-process-accent) 92%, var(--bs-body-color));
+            background: color-mix(in srgb, var(--study-process-accent) 9%, var(--bs-tertiary-bg));
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        }
+        .study-process-page .study-process-category-nav-list [data-study-cat-prev]:not(.disabled) .page-link:hover,
+        .study-process-page .study-process-category-nav-list [data-study-cat-next]:not(.disabled) .page-link:hover {
+            transform: translateY(-1px);
+            background: color-mix(in srgb, var(--study-process-accent) 16%, var(--bs-tertiary-bg));
+            box-shadow: 0 6px 16px -6px rgba(var(--bs-primary-rgb), 0.45);
+            color: var(--study-process-accent);
+        }
+        [data-bs-theme="dark"] .study-process-page .study-process-category-nav-list [data-study-cat-prev] .page-link,
+        [data-bs-theme="dark"] .study-process-page .study-process-category-nav-list [data-study-cat-next] .page-link {
+            color: #dbeafe;
+            background: color-mix(in srgb, var(--study-process-accent) 24%, #1e293b);
+            box-shadow:
+                0 10px 20px -14px rgba(2, 6, 23, 0.95),
+                inset 0 0 0 1px rgba(148, 163, 184, 0.28);
+        }
+        [data-bs-theme="dark"] .study-process-page .study-process-category-nav-list [data-study-cat-prev]:not(.disabled) .page-link:hover,
+        [data-bs-theme="dark"] .study-process-page .study-process-category-nav-list [data-study-cat-next]:not(.disabled) .page-link:hover {
+            background: color-mix(in srgb, var(--study-process-accent) 32%, #1f2a44);
+            color: #f8fbff;
+            box-shadow:
+                0 14px 24px -14px rgba(2, 6, 23, 0.95),
+                inset 0 0 0 1px rgba(147, 197, 253, 0.45);
+        }
+        .study-process-page .study-process-category-nav-list [data-study-cat-prev]:not(.disabled) .page-link:active,
+        .study-process-page .study-process-category-nav-list [data-study-cat-next]:not(.disabled) .page-link:active {
+            transform: translateY(0);
+        }
+        .study-process-page .study-process-category-nav-list [data-study-cat-prev].disabled .page-link,
+        .study-process-page .study-process-category-nav-list [data-study-cat-next].disabled .page-link {
+            opacity: 0.38;
+            pointer-events: none;
+            box-shadow: none;
+            background: color-mix(in srgb, var(--bs-secondary-color) 6%, transparent);
+            color: var(--bs-secondary-color);
+        }
+        [data-bs-theme="dark"] .study-process-page .study-process-category-nav-list [data-study-cat-prev].disabled .page-link,
+        [data-bs-theme="dark"] .study-process-page .study-process-category-nav-list [data-study-cat-next].disabled .page-link {
+            opacity: 0.5;
+            background: rgba(30, 41, 59, 0.55);
+            color: #93a5bf;
+            box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.15);
+        }
+        .study-process-page .study-process-category-nav-list [data-study-cat-current] {
+            flex: 1 1 10rem;
+            min-width: 0;
+            justify-content: center;
+        }
+        .study-process-page .study-process-category-nav-list [data-study-cat-current] .page-link {
+            cursor: default;
+            width: 100%;
+            min-width: 0;
+            padding-left: 1.15rem;
+            padding-right: 1.15rem;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+            background: linear-gradient(
+                135deg,
+                color-mix(in srgb, var(--study-process-accent) 92%, #1d4ed8) 0%,
+                color-mix(in srgb, var(--study-process-accent) 75%, #312e81) 100%
+            );
+            box-shadow:
+                0 4px 14px -2px rgba(var(--bs-primary-rgb), 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        .study-process-page .study-process-category-nav-list [data-study-cat-current] .page-link:focus {
+            outline: none;
+            box-shadow:
+                0 4px 14px -2px rgba(var(--bs-primary-rgb), 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                0 0 0 3px color-mix(in srgb, var(--study-process-accent) 35%, transparent);
+        }
+        .study-process-page .study-process-category-nav-list [data-study-cat-prev-label],
+        .study-process-page .study-process-category-nav-list [data-study-cat-next-label] {
+            max-width: var(--study-cat-nav-max-side);
+        }
+        .study-process-page .study-process-category-nav-list [data-study-cat-current-label] {
+            max-width: var(--study-cat-nav-max-center);
+        }
+        .study-process-page .study-process-category-nav-capsule--footer {
+            box-shadow:
+                0 2px 8px -2px rgba(15, 23, 42, 0.06),
+                0 0 0 1px color-mix(in srgb, var(--study-process-accent) 10%, transparent) inset;
+        }
+        .study-process-page .study-process-category-nav-list .fa-chevron-left,
+        .study-process-page .study-process-category-nav-list .fa-chevron-right {
+            font-size: 0.72rem;
+            opacity: 0.9;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .study-process-page .study-process-category-nav-list .page-link {
+                transition: none;
+            }
+            .study-process-page .study-process-category-nav-list [data-study-cat-prev]:not(.disabled) .page-link:hover,
+            .study-process-page .study-process-category-nav-list [data-study-cat-next]:not(.disabled) .page-link:hover {
+                transform: none;
+            }
+        }
+        .study-process-page .study-process-questions-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .study-process-page .study-process-question-block {
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid var(--bs-border-color-translucent);
+            background: var(--bs-body-bg);
+        }
+        .study-process-page .text-muted {
+            color: color-mix(in srgb, var(--bs-body-color) 62%, transparent) !important;
+        }
+        .study-process-page .study-process-question-block .study-process-question-heading {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--bs-emphasis-color);
+            letter-spacing: -0.02em;
+        }
+        .study-process-page .study-question-load-area {
+            min-height: 3rem;
+            background: var(--bs-tertiary-bg);
+        }
+        .study-process-page .study-question-forms-inner .card {
+            border-radius: 0.75rem;
+        }
+        .study-process-page .study-question-forms-stack .card.mb-4:last-child {
+            margin-bottom: 0 !important;
+        }
+        .study-process-page .study-domestic-participants .domestic-table thead th {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--bs-border-color);
+        }
+        .study-process-page .study-domestic-participants .domestic-table-row:hover {
+            background-color: rgba(var(--bs-primary-rgb), 0.04);
+        }
+        .study-process-page .study-domestic-participants .domestic-coords-badge {
+            background: var(--bs-tertiary-bg);
+            border: 1px solid var(--bs-border-color);
+            padding: 0.25rem 0.55rem;
+            border-radius: 0.375rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            color: var(--bs-secondary-color);
+        }
+        .study-process-page .study-domestic-participants .domestic-distance-badge {
+            font-weight: 600;
+            color: var(--bs-body-color);
+        }
+        .study-process-page .study-domestic-participants .domestic-control:focus {
+            border-color: rgba(var(--bs-primary-rgb), 0.5);
+            box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
+        }
+        .study-process-page .study-domestic-participants .domestic-origin-input-row .domestic-map-btn {
+            white-space: nowrap;
+            font-size: 0.98rem;
+            min-height: 2.5rem;
+            height: 2.5rem;
+            padding-top: 0;
+            padding-bottom: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        .study-process-page .study-domestic-participants .domestic-origin-input-row .domestic-label-input {
+            min-height: 2.5rem;
+            height: 2.5rem;
+            box-sizing: border-box;
+        }
+        .study-process-page .study-domestic-participants .domestic-origin-input-row .domestic-coords-badge {
+            max-width: 38%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .study-process-page .study-domestic-participants .domestic-autosave-status.text-success {
+            font-weight: 500;
+        }
+        .study-process-page [data-study-waste-form] .card-header h5,
+        .study-process-page [data-study-waste-form] .card-header h6,
+        .study-process-page [data-study-consumption-energy-form] .card-header h5,
+        .study-process-page [data-study-consumption-energy-form] .card-header h6,
+        .study-process-page [data-study-consumption-water-form] .card-header h5,
+        .study-process-page [data-study-consumption-water-form] .card-header h6,
+        .study-process-page [data-study-waste-water-form] .card-header h5,
+        .study-process-page [data-study-waste-water-form] .card-header h6,
+        .study-process-page [data-study-boat-trips-form] .card-header h5,
+        .study-process-page [data-study-boat-trips-form] .card-header h6,
+        .study-process-page .study-domestic-participants .card-header h5,
+        .study-process-page .study-domestic-participants .card-header h6 {
+            font-size: 1.125rem;
+            letter-spacing: -0.01em;
+            line-height: 1.35;
+        }
+
+        /* Period forms stack — base readability */
+        .study-process-page .study-question-forms-stack {
+            font-size: 1.0625rem;
+            line-height: 1.55;
+        }
+        .study-process-page .study-question-forms-stack .card-body {
+            font-size: 1.0625rem;
+        }
+        .study-process-page .study-question-forms-stack .form-label {
+            font-size: 1.0625rem;
+            font-weight: 500;
+            color: var(--bs-emphasis-color);
+            margin-bottom: 0.45rem;
+        }
+        .study-process-page .study-question-forms-stack .form-control,
+        .study-process-page .study-question-forms-stack .form-select {
+            font-size: 1.0625rem;
+            padding: 0.55rem 0.9rem;
+            min-height: 2.75rem;
+            border-radius: 0.5rem;
+        }
+        .study-process-page .study-question-forms-stack .form-control-lg {
+            font-size: 1.125rem;
+            min-height: 3rem;
+        }
+        .study-process-page .study-question-forms-stack .card-body > p.text-muted,
+        .study-process-page .study-question-forms-stack .card-body .text-muted.small,
+        .study-process-page .study-question-forms-stack .card-header .text-muted.small {
+            font-size: 0.98rem !important;
+            line-height: 1.55;
+        }
+        .study-process-page .study-question-forms-stack .alert.small,
+        .study-process-page .study-question-forms-stack .alert-danger.small {
+            font-size: 0.98rem !important;
+            padding: 0.65rem 1rem;
+            line-height: 1.45;
+        }
+        .study-process-page .study-question-forms-stack .card.border.bg-light .card-body .text-muted {
+            font-size: 0.98rem !important;
+        }
+        .study-process-page .study-question-forms-stack .card.border.bg-light .fs-4 {
+            font-size: 1.65rem !important;
+        }
+        .study-process-page .study-question-forms-stack [data-waste-row] .study-form-impact-line {
+            font-size: 0.98rem !important;
+            line-height: 1.5;
+        }
+        .study-process-page .study-question-forms-stack .study-form-autosave-status {
+            font-size: 0.95rem;
+        }
+        .study-process-page .study-question-forms-stack .study-form-impact-label,
+        .study-process-page .study-question-forms-stack .study-form-impact-unit {
+            font-size: 0.98rem !important;
+        }
+        .study-process-page [data-study-boat-trips-form] .study-form-intro {
+            font-size: 0.98rem;
+            line-height: 1.55;
+        }
+        .study-process-page [data-study-boat-trips-form] .fs-5 {
+            font-size: 1.3rem !important;
+        }
+        .study-process-page [data-study-boat-trips-form] .fs-3 {
+            font-size: 1.85rem !important;
+        }
+
+        .study-process-page .study-domestic-participants .domestic-control {
+            font-size: 1rem;
+            min-height: 2.5rem;
+        }
+        .study-process-page .study-domestic-participants .study-form-intro,
+        .study-process-page .study-domestic-participants .study-form-footer-hint {
+            font-size: 0.98rem;
+            line-height: 1.55;
+        }
+        .study-process-page .study-domestic-participants .study-form-modal-meta {
+            font-size: 0.95rem;
+        }
+        .study-process-page .study-domestic-participants .domestic-form-summary-header {
+            border-color: var(--bs-border-color-translucent) !important;
+        }
+        .study-process-page .study-domestic-participants .domestic-panel--budget {
+            background: linear-gradient(180deg, rgba(var(--bs-primary-rgb), 0.06) 0%, var(--bs-body-bg) 48%);
+        }
+        .study-process-page .study-domestic-participants .domestic-panel--impact {
+            background: linear-gradient(180deg, rgba(var(--bs-success-rgb), 0.08) 0%, var(--bs-body-bg) 45%);
+        }
+        .study-process-page .study-domestic-participants .domestic-panel-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            font-size: 1rem;
+        }
+        .study-process-page .study-domestic-participants .domestic-panel-icon--budget {
+            background: var(--study-process-accent);
+        }
+        .study-process-page .study-domestic-participants .domestic-panel-icon--impact {
+            background: var(--study-process-success);
+        }
+        .study-process-page .study-domestic-participants .domestic-stat-tile__label {
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+        .study-process-page .study-domestic-participants .domestic-stat-tile__hint {
+            font-size: 0.75rem;
+        }
+        .study-process-page .study-domestic-participants .domestic-stat-tile--accent {
+            border-color: rgba(var(--bs-primary-rgb), 0.45) !important;
+            box-shadow: 0 0 0 1px rgba(var(--bs-primary-rgb), 0.06);
+        }
+        [data-bs-theme="dark"] .study-process-page .study-process-category-nav-sticky {
+            box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.65);
+        }
+        [data-bs-theme="dark"] .study-process-page .study-question-load-area,
+        [data-bs-theme="dark"] .study-process-page .study-process-question-block {
+            border-color: color-mix(in srgb, var(--study-process-accent) 30%, var(--bs-border-color));
+            background: color-mix(in srgb, var(--bs-body-bg) 90%, #0f1f33);
+        }
+        .study-process-page .study-domestic-participants .domestic-allocation-grid__title {
+            font-size: 0.68rem;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+        .study-process-page .study-domestic-participants .domestic-allocation-grid__k {
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+        .study-process-page .study-domestic-participants .domestic-allocation-grid__v {
+            font-size: 1rem;
+        }
+        .study-process-page .study-domestic-participants .domestic-completion-alert.alert-warning {
+            background: rgba(var(--bs-warning-rgb), 0.12);
+            color: var(--bs-body-color);
+            border: 1px solid rgba(var(--bs-warning-rgb), 0.35) !important;
+        }
+        .study-process-page .study-domestic-participants .domestic-completion-alert.alert-success {
+            background: rgba(var(--bs-success-rgb), 0.1);
+            color: var(--bs-body-color);
+            border: 1px solid rgba(var(--bs-success-rgb), 0.35) !important;
+        }
+        .study-process-page .study-domestic-participants .domestic-completion-alert.alert-danger {
+            background: rgba(var(--bs-danger-rgb), 0.08);
+            border: 1px solid rgba(var(--bs-danger-rgb), 0.35) !important;
+        }
+        .study-process-page .study-domestic-participants .domestic-completion-alert__icon {
+            font-size: 1.125rem;
+            line-height: 1.3;
+        }
+        .study-process-page .study-domestic-participants .domestic-distance-ref {
+            line-height: 1.5;
+        }
+        .study-process-page .study-domestic-participants .domestic-impact-value {
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+        }
+        .study-process-page .study-domestic-participants .domestic-distance-badge {
+            font-size: 1rem;
+        }
+        .study-process-page .study-domestic-participants .modal-title {
+            font-size: 1.2rem;
+        }
+        .study-process-page .study-domestic-participants .modal-body .small {
+            font-size: 0.95rem !important;
+        }
+        .study-process-page .study-question-lock-alert {
+            border: 1px solid color-mix(in srgb, var(--study-process-success) 35%, transparent);
+            background: color-mix(in srgb, var(--study-process-success-light) 18%, transparent);
+            color: var(--bs-body-color);
+        }
+        .study-process-page .study-question-lock-icon {
+            color: var(--study-process-success);
+        }
+        .study-process-page .study-question-lock-circle {
+            color: var(--study-process-accent);
+            background: color-mix(in srgb, var(--study-process-accent-light) 24%, transparent);
+            border: 1px solid color-mix(in srgb, var(--study-process-accent) 25%, transparent);
+        }
+        [data-bs-theme="dark"] .study-process-page .study-question-lock-alert {
+            background: color-mix(in srgb, var(--study-process-success) 18%, #0f1f33);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+{% set studyService = study.service %}
+{% set serviceCardPhotoUrl = studyService and studyService.cardPhoto
+    ? asset('uploads/cards/' ~ studyService.cardPhoto)
+    : asset('images/cover.svg') %}
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></button>
+    </div>
+{% endfor %}
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></button>
+    </div>
+{% endfor %}
+{% for message in app.flashes('info') %}
+    <div class="alert alert-info alert-dismissible fade show rounded-3" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></button>
+    </div>
+{% endfor %}
+<div id="study-process-page" class="study-process-page" data-study-id="{{ study.id }}" data-study-submitted="{{ study.isSubmitted() ? '1' : '0' }}">
+    <header class="study-process-hero study-process-hero--cover mb-4" aria-label="{{ 'Study process'|trans }}">
+        <div class="study-process-hero-bg" style="background-image: url('{{ serviceCardPhotoUrl|e('css') }}');" role="img" aria-label="{% if studyService %}{{ studyService.name }}{% else %}{{ 'Service'|trans }}{% endif %}"></div>
+        <div class="study-process-hero-overlay" aria-hidden="true"></div>
+        <div
+            class="study-process-hero-stamp {% if study.isSubmitted() %}study-process-hero-stamp--submitted{% else %}study-process-hero-stamp--draft{% endif %}"
+            role="status"
+            aria-label="{{ study.isSubmitted() ? 'Submitted'|trans : 'Draft'|trans }}"
+        >
+            <i class="fa fa-certificate" aria-hidden="true"></i>
+            <span>
+                {% if study.isSubmitted() %}
+                    {{ 'Submitted'|trans }}
+                {% else %}
+                    {{ 'Draft'|trans }}
+                {% endif %}
+            </span>
+        </div>
+        <div class="study-process-hero-inner">
+            <div class="study-process-hero-content">
+                <div class="study-process-hero-titleblock">
+                    <p class="study-process-hero-kicker mb-0">{{ 'Study workspace'|trans }}</p>
+
+                    <h1 class="study-process-meta mb-0">
+                        <strong>{{ study.name }}</strong>
+                    </h1>
+                    <h2 class="study-process-meta mb-0" style="font-size: 2rem;">
+                        {% if study.region %}
+                            <span class="opacity-75">  </span>{{ study.region.name }}
+                        {% endif %}
+
+
+                        {% if studyService and studyService.underStudy %}
+                            <span class="hero-under-study-badge">
+                                <i class="fa fa-microscope"></i>
+                                {{ 'under study'|trans }}
+                            </span>
+                        {% endif %}
+                    </h2>
+
+                    {#<h4 class="text-white">{{ "Study process"|trans }}</h4>#}
+                    {% if studyService %}
+                        <p class="study-process-hero-service mb-0">
+                            <i class="fa fa-anchor" aria-hidden="true"></i>
+                            <span>{{ studyService.name }}</span>
+
+                        </p>
+                    {% endif %}
+
+                    {% if study.startDate and study.endDate %}
+                        <p class="study-process-meta-dates">
+                            <i class="fa fa-calendar me-1 opacity-75" aria-hidden="true"></i>{{ study.startDate|date('Y-m-d') }} — {{ study.endDate|date('Y-m-d') }}
+                        </p>
+                    {% endif %}
+                </div>
+                <div class="study-process-hero-actions">
+                    {% if not study.isSubmitted() %}
+                        <form
+                            id="study-submit-form"
+                            method="post"
+                            action="{{ path('user_study_submit', {id: study.id, _locale: app.request.locale}) }}"
+                            class="d-inline"
+                        >
+                            <input type="hidden" name="_token" value="{{ csrf_token('user_study_submit') }}">
+                            <button type="submit" class="btn rounded-pill study-process-hero-submit">
+                                <i class="fa fa-paper-plane me-1" aria-hidden="true"></i>{{ 'Submit study'|trans }}
+                            </button>
+                        </form>
+                    {% endif %}
+                    <a href="{{ path('user_study_report', {id: study.id, _locale: app.request.locale}) }}" class="btn rounded-pill study-process-hero-back">
+                        <i class="fa fa-file me-1"></i>{{ 'Report'|trans }}
+                    </a>
+                    <a href="{{ path('user_study', {_locale: app.request.locale}) }}" class="btn rounded-pill study-process-hero-back">
+                        <i class="fa fa-arrow-left me-1"></i>{{ "Back to Studies"|trans }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {% set studyCategoryLabels = [] %}
+    {% for cat in studyProcessCategories %}
+        {% set studyCategoryLabels = studyCategoryLabels|merge([
+            cat.categoryName ? cat.categoryName : 'Uncategorized'|trans
+        ]) %}
+    {% endfor %}
+    {% set studyCategoryCount = studyProcessCategories|length %}
+
+    {% if studyProcessCategories is empty %}
+        <div class="alert alert-info rounded-3 mb-0">{{ 'No questions are available for this study yet.'|trans }}</div>
+    {% endif %}
+
+    {% if studyCategoryCount > 1 %}
+        <script type="application/json" id="study-category-nav-labels">{{ studyCategoryLabels|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+        <div id="study-category-content-anchor" class="study-process-category-nav-wrap study-process-category-nav-sticky">
+            <nav class="study-process-category-nav px-2" aria-label="{{ 'Study categories'|trans }}">
+                <div class="study-process-category-nav-capsule">
+                    <ul class="study-process-category-nav-list mb-0" data-study-category-nav>
+                        <li class="page-item disabled" data-study-cat-prev>
+                            <a class="page-link" href="#" role="button" aria-label="{{ 'Previous category'|trans }}">
+                                <i class="fa fa-chevron-left" aria-hidden="true"></i>
+                                <span class="d-none d-sm-inline text-truncate" data-study-cat-prev-label></span>
+                            </a>
+                        </li>
+                        <li class="page-item active" data-study-cat-current aria-current="page">
+                            <span class="page-link">
+                                <span class="text-truncate d-inline-block align-middle" data-study-cat-current-label></span>
+                            </span>
+                        </li>
+                        <li class="page-item disabled" data-study-cat-next>
+                            <a class="page-link" href="#" role="button" aria-label="{{ 'Next category'|trans }}">
+                                <span class="d-none d-sm-inline text-truncate" data-study-cat-next-label></span>
+                                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    {% endif %}
+
+    {% for cat in studyProcessCategories %}
+        {% set catKey = cat.category ? cat.category.id : 0 %}
+        <section
+            class="study-process-category {% if studyCategoryCount > 1 %}study-process-category-panel{% endif %}{% if studyCategoryCount > 1 and not loop.first %} d-none{% endif %}"
+            data-study-cat-panel="{{ loop.index0 }}"
+            aria-hidden="{{ studyCategoryCount > 1 and not loop.first ? 'true' : 'false' }}"
+        >
+           {# <h2 class="study-process-category-title">{% if cat.category %}{{ cat.categoryName }}{% else %}{{ 'Uncategorized'|trans }}{% endif %}</h2>#}
+            <div class="study-process-questions-stack mt-5" id="study-questions-cat-{{ catKey }}">
+                {% for item in cat.items %}
+                    <article class="study-process-question-block card shadow-sm">
+                        <header class="card-header bg-transparent border-bottom py-3 px-4">
+                            <h3 class="study-process-question-heading mb-0" id="heading-sq-{{ item.serviceQuestionId }}">{{ item.question }}</h3>
+                        </header>
+                        <div class="card-body p-0">
+                            <div
+                                class="study-question-load-area"
+                                data-study-question-panel
+                                data-loaded="0"
+                                data-forms-url="{{ path('user_study_question_forms', {id: study.id, serviceQuestionId: item.serviceQuestionId, _locale: app.request.locale}) }}"
+                            >
+                                <div class="p-4 text-center" data-load-placeholder>
+                                    <span class="text-muted small">{{ 'Loading form…'|trans }}</span>
+                                </div>
+                                <div class="d-none text-center py-5" data-load-spinner>
+                                    <div class="spinner-border text-primary spinner-border-sm" role="status">
+                                        <span class="visually-hidden">{{ 'Loading'|trans }}…</span>
+                                    </div>
+                                    <p class="small text-muted mt-2 mb-0">{{ 'Loading form…'|trans }}</p>
+                                </div>
+                                <div class="d-none" data-forms-content></div>
+                                <div class="d-none p-4" data-load-error>
+                                    <div class="alert alert-danger small mb-0 rounded-3">{{ 'Could not load the form. Please try again.'|trans }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+
+    {% if studyCategoryCount > 1 %}
+        <div class="study-process-category-nav-wrap study-process-category-nav-wrap--footer my-4">
+            <nav class="study-process-category-nav px-2" aria-label="{{ 'Study categories'|trans }}">
+                <div class="study-process-category-nav-capsule study-process-category-nav-capsule--footer">
+                    <ul class="study-process-category-nav-list mb-0" data-study-category-nav>
+                        <li class="page-item disabled" data-study-cat-prev>
+                            <a class="page-link" href="#" role="button" aria-label="{{ 'Previous category'|trans }}">
+                                <i class="fa fa-chevron-left" aria-hidden="true"></i>
+                                <span class="d-none d-sm-inline text-truncate" data-study-cat-prev-label></span>
+                            </a>
+                        </li>
+                        <li class="page-item active" data-study-cat-current aria-current="page">
+                            <span class="page-link">
+                                <span class="text-truncate d-inline-block align-middle" data-study-cat-current-label></span>
+                            </span>
+                        </li>
+                        <li class="page-item disabled" data-study-cat-next>
+                            <a class="page-link" href="#" role="button" aria-label="{{ 'Next category'|trans }}">
+                                <span class="d-none d-sm-inline text-truncate" data-study-cat-next-label></span>
+                                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('vendor/leaflet/dist/leaflet.js') }}"></script>
+    <script>
+    (function () {
+        var studyPage = document.getElementById('study-process-page');
+        var STUDY_SUBMIT_CONFIRM = {{ submit_confirm|trim|json_encode|raw }};
+
+        function setHtmlAndRunScripts(container, html) {
+            container.innerHTML = html;
+            container.querySelectorAll('script').forEach(function (oldScript) {
+                var s = document.createElement('script');
+                s.textContent = oldScript.textContent;
+                oldScript.parentNode.replaceChild(s, oldScript);
+            });
+        }
+
+        function loadStudyQuestionPanel(panel) {
+            if (!panel || panel.dataset.loaded === '1') {
+                return Promise.resolve();
+            }
+            var placeholder = panel.querySelector('[data-load-placeholder]');
+            var spinner = panel.querySelector('[data-load-spinner]');
+            var content = panel.querySelector('[data-forms-content]');
+            var errBox = panel.querySelector('[data-load-error]');
+            var url = panel.dataset.formsUrl;
+            if (!url || !content) {
+                return Promise.resolve();
+            }
+            if (placeholder) placeholder.classList.add('d-none');
+            if (spinner) spinner.classList.remove('d-none');
+            if (errBox) errBox.classList.add('d-none');
+
+            return fetch(url, {
+                method: 'GET',
+                headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            }).then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+            }).then(function (html) {
+                if (spinner) spinner.classList.add('d-none');
+                setHtmlAndRunScripts(content, html);
+                if (typeof window.initStudyDomesticFormsIn === 'function') {
+                    window.initStudyDomesticFormsIn(content);
+                }
+                content.classList.remove('d-none');
+                panel.dataset.loaded = '1';
+            }).catch(function () {
+                if (spinner) spinner.classList.add('d-none');
+                if (errBox) errBox.classList.remove('d-none');
+                if (placeholder) placeholder.classList.remove('d-none');
+            });
+        }
+
+        function loadAllQuestionFormsInSection(section) {
+            if (!section) return;
+            var panels = section.querySelectorAll('[data-study-question-panel]');
+            panels.forEach(function (p) {
+                loadStudyQuestionPanel(p);
+            });
+        }
+
+        function initStudyCategoryNav() {
+            var jsonEl = document.getElementById('study-category-nav-labels');
+            if (!jsonEl) return;
+            var names = [];
+            try {
+                names = JSON.parse(jsonEl.textContent || '[]');
+            } catch (e1) {
+                return;
+            }
+            if (!Array.isArray(names) || names.length < 2) return;
+
+            var panels = document.querySelectorAll('[data-study-cat-panel]');
+            if (panels.length < 2) return;
+
+            var studyRoot = document.getElementById('study-process-page');
+            var studyId = studyRoot && studyRoot.dataset ? studyRoot.dataset.studyId : '';
+            var categoryStorageKey = studyId ? 'studyProcessCategoryIndex:' + studyId : null;
+
+            function readStoredCategoryIndex() {
+                if (!categoryStorageKey || typeof sessionStorage === 'undefined') return null;
+                try {
+                    var raw = sessionStorage.getItem(categoryStorageKey);
+                    if (raw === null || raw === '') return null;
+                    var n = parseInt(raw, 10);
+                    return isNaN(n) ? null : n;
+                } catch (e2) {
+                    return null;
+                }
+            }
+
+            function writeStoredCategoryIndex(idx) {
+                if (!categoryStorageKey || typeof sessionStorage === 'undefined') return;
+                try {
+                    sessionStorage.setItem(categoryStorageKey, String(idx));
+                } catch (e3) {
+                    /* quota / private mode */
+                }
+            }
+
+            var current = 0;
+
+            function showPanel(idx) {
+                if (idx < 0 || idx >= panels.length) return;
+                current = idx;
+                writeStoredCategoryIndex(idx);
+                panels.forEach(function (panel, i) {
+                    var active = i === idx;
+                    panel.classList.toggle('d-none', !active);
+                    panel.setAttribute('aria-hidden', active ? 'false' : 'true');
+                });
+                document.querySelectorAll('[data-study-category-nav]').forEach(function (nav) {
+                    var prevLi = nav.querySelector('[data-study-cat-prev]');
+                    var nextLi = nav.querySelector('[data-study-cat-next]');
+                    var prevA = prevLi ? prevLi.querySelector('a.page-link') : null;
+                    var nextA = nextLi ? nextLi.querySelector('a.page-link') : null;
+                    var prevLabel = nav.querySelector('[data-study-cat-prev-label]');
+                    var nextLabel = nav.querySelector('[data-study-cat-next-label]');
+                    var curLabel = nav.querySelector('[data-study-cat-current-label]');
+                    if (curLabel) curLabel.textContent = names[idx] || '';
+                    if (prevLabel) prevLabel.textContent = idx > 0 ? (names[idx - 1] || '') : '';
+                    if (nextLabel) nextLabel.textContent = idx < names.length - 1 ? (names[idx + 1] || '') : '';
+                    if (prevLi) prevLi.classList.toggle('disabled', idx === 0);
+                    if (nextLi) nextLi.classList.toggle('disabled', idx >= names.length - 1);
+                    if (prevA) {
+                        prevA.setAttribute('aria-disabled', idx === 0 ? 'true' : 'false');
+                        prevA.tabIndex = idx === 0 ? -1 : 0;
+                    }
+                    if (nextA) {
+                        nextA.setAttribute('aria-disabled', idx >= names.length - 1 ? 'true' : 'false');
+                        nextA.tabIndex = idx >= names.length - 1 ? -1 : 0;
+                    }
+                });
+                loadAllQuestionFormsInSection(panels[idx]);
+            }
+
+            function scrollToCategoryContent() {
+                var anchor = document.getElementById('study-category-content-anchor');
+                if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function bindNav(nav) {
+                var prevA = nav.querySelector('[data-study-cat-prev] a.page-link');
+                var nextA = nav.querySelector('[data-study-cat-next] a.page-link');
+                if (prevA) {
+                    prevA.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        if (current > 0) showPanel(current - 1);
+                        scrollToCategoryContent();
+                    });
+                }
+                if (nextA) {
+                    nextA.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        if (current < names.length - 1) showPanel(current + 1);
+                        scrollToCategoryContent();
+                    });
+                }
+            }
+
+            document.querySelectorAll('[data-study-category-nav]').forEach(bindNav);
+            var storedIdx = readStoredCategoryIndex();
+            var startIdx = 0;
+            if (storedIdx !== null && storedIdx >= 0 && storedIdx < panels.length) {
+                startIdx = storedIdx;
+            }
+            showPanel(startIdx);
+        }
+
+        initStudyCategoryNav();
+
+        if (!document.getElementById('study-category-nav-labels')) {
+            var singleSection = document.querySelector('[data-study-cat-panel]');
+            if (singleSection) loadAllQuestionFormsInSection(singleSection);
+        }
+
+        var studySubmitForm = document.getElementById('study-submit-form');
+        if (studySubmitForm) {
+            studySubmitForm.addEventListener('submit', function onStudySubmitConfirm(e) {
+                e.preventDefault();
+                if (!window.confirm(STUDY_SUBMIT_CONFIRM)) {
+                    return;
+                }
+                studySubmitForm.removeEventListener('submit', onStudySubmitConfirm);
+                studySubmitForm.submit();
+            });
+        }
+
+        var AUTOSAVE_MS = 600;
+
+        function round4(n) {
+            return Math.round(n * 10000) / 10000;
+        }
+
+        function parseSum(root) {
+            var sum = 0;
+            root.querySelectorAll('[data-domestic-row]').forEach(function (row) {
+                var inp = row.querySelector('[data-field="participants"]');
+                var v = parseFloat(inp ? inp.value : '0');
+                sum += isNaN(v) ? 0 : v;
+            });
+            return sum;
+        }
+
+        function parseSumOtherRoots(currentRoot) {
+            var sum = 0;
+            document.querySelectorAll('[data-study-domestic-form]').forEach(function (r) {
+                if (r === currentRoot) return;
+                sum += parseSum(r);
+            });
+            return sum;
+        }
+
+        function updateSharedRemainingBadges() {
+            var first = document.querySelector('[data-study-domestic-form][data-study-unit-max]');
+            var studyMax = first ? parseFloat(first.dataset.studyUnitMax) : 0;
+            if (isNaN(studyMax)) studyMax = 0;
+            var total = 0;
+            document.querySelectorAll('[data-study-domestic-form]').forEach(function (r) {
+                total += parseSum(r);
+            });
+            var rem = Math.max(0, studyMax - total);
+            var fmt = rem.toFixed(2);
+            document.querySelectorAll('[data-travel-leg-shared-remaining]').forEach(function (el) {
+                el.textContent = fmt;
+            });
+            updateTravelParticipantsCompletionBanners(studyMax, total);
+        }
+
+        function updateTravelParticipantsCompletionBanners(studyMax, total) {
+            document.querySelectorAll('[data-travel-participants-completion]').forEach(function (el) {
+                var root = el.closest('[data-study-domestic-form]');
+                if (!root) return;
+                var msgEl = el.querySelector('[data-travel-participants-completion-message]');
+                var iconWrap = el.querySelector('[data-travel-participants-completion-icon]');
+                var iconFa = iconWrap ? iconWrap.querySelector('i') : null;
+                if (studyMax <= 0) {
+                    el.classList.add('d-none');
+                    return;
+                }
+                var tplRem = root.dataset.transTravelParticipantsRemaining || '';
+                var tplDone = root.dataset.transTravelParticipantsComplete || '';
+                var exceeds = root.dataset.transExceedsCombined || '';
+                el.classList.remove('alert-warning', 'alert-success', 'alert-danger');
+                if (iconWrap) {
+                    iconWrap.classList.remove('text-warning', 'text-success', 'text-danger');
+                }
+                var text;
+                if (total > studyMax + 1e-9) {
+                    text = exceeds;
+                    el.classList.add('alert-danger');
+                    el.classList.remove('d-none');
+                    if (iconFa) iconFa.className = 'fa fa-times-circle';
+                    if (iconWrap) iconWrap.classList.add('text-danger');
+                } else if (total + 1e-9 < studyMax) {
+                    text = tplRem.replace('%remaining%', remFromTotal(studyMax, total)).replace('%total%', studyMax.toFixed(2));
+                    el.classList.add('alert-warning');
+                    el.classList.remove('d-none');
+                    if (iconFa) iconFa.className = 'fa fa-exclamation-circle';
+                    if (iconWrap) iconWrap.classList.add('text-warning');
+                } else {
+                    text = tplDone;
+                    el.classList.add('alert-success');
+                    el.classList.remove('d-none');
+                    if (iconFa) iconFa.className = 'fa fa-check-circle';
+                    if (iconWrap) iconWrap.classList.add('text-success');
+                }
+                if (msgEl) {
+                    msgEl.textContent = text;
+                } else {
+                    el.textContent = text;
+                }
+            });
+        }
+
+        function remFromTotal(studyMax, total) {
+            return Math.max(0, studyMax - total).toFixed(2);
+        }
+
+        function applyTravelLegServerResponse(root, j) {
+            if (!j || !j.payload || j.payload.form !== 'travel_legs') return;
+            var totalEl = root.querySelector('[data-travel-form-total-impact]');
+            if (totalEl) {
+                if (j.totalEmissions != null && typeof j.totalEmissions === 'number') {
+                    totalEl.textContent = j.totalEmissions.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                } else {
+                    totalEl.textContent = '—';
+                }
+            }
+            var yearEl = root.querySelector('[data-travel-impact-year]');
+            if (yearEl) {
+                var y = j.payload.studyReferenceYear;
+                if (y != null) {
+                    yearEl.textContent = String(y);
+                    yearEl.classList.remove('d-none');
+                } else {
+                    yearEl.textContent = '';
+                    yearEl.classList.add('d-none');
+                }
+            }
+            var rows = root.querySelectorAll('[data-domestic-row]');
+            rows.forEach(function (row) {
+                var cell = row.querySelector('[data-leg-impact]');
+                if (cell) cell.textContent = '—';
+            });
+            var legs = j.payload.legs;
+            if (!Array.isArray(legs)) return;
+            legs.forEach(function (leg) {
+                var idx = leg.index;
+                if (idx == null || isNaN(idx)) return;
+                var row = rows[idx];
+                if (!row) return;
+                var cell = row.querySelector('[data-leg-impact]');
+                if (!cell) return;
+                if (leg.emissionsKg != null && typeof leg.emissionsKg === 'number') {
+                    cell.textContent = leg.emissionsKg.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                } else {
+                    cell.textContent = '—';
+                }
+            });
+        }
+
+        function refreshAllTravelLegSums() {
+            document.querySelectorAll('[data-study-domestic-form]').forEach(function (r) {
+                updateSum(r);
+            });
+            updateSharedRemainingBadges();
+        }
+
+        function updateSum(root) {
+            var studyMax = parseFloat(root.dataset.studyUnitMax);
+            if (isNaN(studyMax)) studyMax = 0;
+            var my = parseSum(root);
+            var other = parseSumOtherRoots(root);
+            var combined = my + other;
+            var fmtLeg = function (n) {
+                if (typeof n !== 'number' || isNaN(n)) return '—';
+                return n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            };
+            var elThis = root.querySelector('[data-domestic-sum-this]');
+            var elOther = root.querySelector('[data-domestic-sum-other]');
+            var elComb = root.querySelector('[data-domestic-sum-combined]');
+            var elLimit = root.querySelector('[data-domestic-sum-limit]');
+            if (elThis) elThis.textContent = fmtLeg(my);
+            if (elOther) elOther.textContent = fmtLeg(other);
+            if (elComb) {
+                elComb.textContent = fmtLeg(combined);
+                elComb.classList.toggle('text-danger', combined > studyMax + 1e-9);
+            }
+            if (elLimit) elLimit.textContent = fmtLeg(studyMax);
+        }
+
+        function setAutosaveStatus(root, mode) {
+            var st = root.querySelector('[data-domestic-autosave-status]');
+            if (!st) return;
+            st.classList.remove('text-success', 'text-danger', 'text-warning', 'text-muted');
+            if (mode === 'saving') {
+                st.textContent = root.dataset.transSaving || '…';
+                st.classList.add('text-muted');
+            } else if (mode === 'saved') {
+                st.textContent = root.dataset.transSaved || '';
+                st.classList.add('text-success');
+            } else if (mode === 'hint') {
+                st.textContent = root.dataset.transSyncHint || '';
+                st.classList.add('text-muted');
+            } else if (mode === 'wait') {
+                st.textContent = root.dataset.transWaitValid || '';
+                st.classList.add('text-warning');
+            } else if (mode === 'error') {
+                st.classList.add('text-danger');
+            }
+        }
+
+        function buildPayload(root) {
+            var err = root.querySelector('[data-domestic-error]');
+            var studyMax = parseFloat(root.dataset.studyUnitMax);
+            if (isNaN(studyMax)) studyMax = 0;
+            var my = parseSum(root);
+            var other = parseSumOtherRoots(root);
+            if (my + other > studyMax + 1e-9) {
+                if (err) {
+                    err.textContent = root.dataset.transExceedsCombined || {{ 'Total participants (domestic + non-domestic) cannot exceed the study limit.'|trans|json_encode|raw }};
+                    err.classList.remove('d-none');
+                }
+                return { ok: false };
+            }
+            var rowsPayload = [];
+            var invalid = false;
+            root.querySelectorAll('[data-domestic-row]').forEach(function (row) {
+                var vehicle = row.querySelector('[data-field="vehicle"]').value;
+                var participants = parseFloat(row.querySelector('[data-field="participants"]').value) || 0;
+                var label = row.querySelector('[data-field="label"]').value || '';
+                var latS = row.querySelector('[data-field="latitude"]').value;
+                var lngS = row.querySelector('[data-field="longitude"]').value;
+                if (participants > 0) {
+                    var lat = parseFloat(latS);
+                    var lng = parseFloat(lngS);
+                    if (isNaN(lat) || isNaN(lng)) {
+                        invalid = true;
+                    }
+                }
+                var distEl = row.querySelector('[data-field="distance"]');
+                var distVal = distEl && distEl.value !== '' ? parseFloat(distEl.value) : null;
+                var latOut = latS !== '' ? parseFloat(latS) : NaN;
+                var lngOut = lngS !== '' ? parseFloat(lngS) : NaN;
+                rowsPayload.push({
+                    vehicle: vehicle,
+                    participants: participants,
+                    label: label,
+                    latitude: !isNaN(latOut) ? latOut : null,
+                    longitude: !isNaN(lngOut) ? lngOut : null,
+                    distanceKm: distVal !== null && !isNaN(distVal) ? distVal : null
+                });
+            });
+            if (invalid) {
+                if (err) {
+                    err.textContent = {{ 'Each row with participants must have an origin chosen on the map.'|trans|json_encode|raw }};
+                    err.classList.remove('d-none');
+                }
+                return { ok: false };
+            }
+            if (err) err.classList.add('d-none');
+            return {
+                ok: true,
+                body: {
+                    _token: root.dataset.csrf,
+                    formCode: root.dataset.formCode,
+                    studyId: parseInt(root.dataset.studyId, 10),
+                    serviceQuestionId: parseInt(root.dataset.serviceQuestionId, 10),
+                    rows: rowsPayload
+                }
+            };
+        }
+
+        function scheduleAutosave(root) {
+            if (root.dataset.studyFormReadonly === '1') return;
+            clearTimeout(root._domesticAutosaveTimer);
+            root._domesticAutosaveTimer = setTimeout(function () { performAutosave(root); }, AUTOSAVE_MS);
+        }
+
+        function performAutosave(root) {
+            var parsed = buildPayload(root);
+            if (!parsed.ok) {
+                setAutosaveStatus(root, 'wait');
+                return;
+            }
+            root._saveGen = (root._saveGen || 0) + 1;
+            var myGen = root._saveGen;
+            setAutosaveStatus(root, 'saving');
+
+            fetch(root.dataset.submitUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(parsed.body)
+            }).then(function (r) {
+                return r.json().then(function (j) {
+                    return { ok: r.ok, status: r.status, json: j };
+                });
+            }).then(function (res) {
+                if (root._saveGen !== myGen) return;
+                if (res.ok) {
+                    applyTravelLegServerResponse(root, res.json);
+                    setAutosaveStatus(root, 'saved');
+                    clearTimeout(root._savedHintTimer);
+                    root._savedHintTimer = setTimeout(function () {
+                        setAutosaveStatus(root, 'hint');
+                    }, 2500);
+                } else {
+                    var st = root.querySelector('[data-domestic-autosave-status]');
+                    if (st) st.textContent = (res.json && res.json.error) ? res.json.error : ('HTTP ' + res.status);
+                    setAutosaveStatus(root, 'error');
+                }
+            }).catch(function (e) {
+                if (root._saveGen !== myGen) return;
+                var st = root.querySelector('[data-domestic-autosave-status]');
+                if (st) st.textContent = String(e.message || 'Network error');
+                setAutosaveStatus(root, 'error');
+            });
+        }
+
+        function requestDomesticDistance(root, row) {
+            if (root.dataset.studyFormReadonly === '1') return;
+            var url = root.dataset.distanceUrl;
+            if (!url) return;
+            var cLat = parseFloat(root.dataset.centerLatitude);
+            var cLng = parseFloat(root.dataset.centerLongitude);
+            if (isNaN(cLat) || isNaN(cLng)) return;
+            var rowKey = row.dataset.distanceKey;
+            if (!rowKey) return;
+            var lat = parseFloat(row.querySelector('[data-field="latitude"]').value);
+            var lng = parseFloat(row.querySelector('[data-field="longitude"]').value);
+            if (isNaN(lat) || isNaN(lng)) return;
+            var payload = { center: { latitude: cLat, longitude: cLng } };
+            payload[rowKey] = { latitude: lat, longitude: lng };
+            var body = 'obj=' + encodeURIComponent(JSON.stringify(payload));
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body
+            }).then(function (r) { return r.json(); }).then(function (json) {
+                if (!json || !json.status || !json.response || !json.response.data) return;
+                var km = json.response.data[rowKey + '_distance'];
+                if (km === undefined || km === null) return;
+                var kmSpan = row.querySelector('[data-distance-km]');
+                if (kmSpan) kmSpan.textContent = typeof km === 'number' ? km.toFixed(2) : String(km);
+                var distH = row.querySelector('[data-field="distance"]');
+                if (distH) distH.value = String(km);
+                scheduleAutosave(root);
+            }).catch(function () {});
+        }
+
+        function setRowCoords(root, row, lat, lng) {
+            row.querySelector('[data-field="latitude"]').value = String(lat);
+            row.querySelector('[data-field="longitude"]').value = String(lng);
+            var disp = row.querySelector('[data-coords-display]');
+            if (disp) disp.textContent = lat + ', ' + lng;
+            var kmSpan = row.querySelector('[data-distance-km]');
+            if (kmSpan) kmSpan.textContent = '…';
+            var distH = row.querySelector('[data-field="distance"]');
+            if (distH) distH.value = '';
+            requestDomesticDistance(root, row);
+            scheduleAutosave(root);
+        }
+
+        function wireDomesticRow(root, row) {
+            if (root.dataset.studyFormReadonly === '1') return;
+            var pInp = row.querySelector('[data-field="participants"]');
+            row.querySelector('[data-field="vehicle"]').addEventListener('change', function () { scheduleAutosave(root); });
+            if (pInp) {
+                pInp.addEventListener('input', function () { refreshAllTravelLegSums(); scheduleAutosave(root); });
+                pInp.addEventListener('change', function () { refreshAllTravelLegSums(); scheduleAutosave(root); });
+            }
+            row.querySelector('[data-field="label"]').addEventListener('input', function () { scheduleAutosave(root); });
+            row.querySelector('[data-field="label"]').addEventListener('change', function () { scheduleAutosave(root); });
+            row.querySelector('[data-remove-row]').addEventListener('click', function () {
+                row.remove();
+                refreshAllTravelLegSums();
+                scheduleAutosave(root);
+            });
+            row.querySelector('[data-open-map]').addEventListener('click', function () {
+                root._domesticActiveRow = row;
+                var modalEl = document.getElementById('map-modal-' + root.dataset.instanceId);
+                if (!modalEl || typeof bootstrap === 'undefined') return;
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            });
+        }
+
+        function fillRowFromSaved(root, row, d) {
+            var v = row.querySelector('[data-field="vehicle"]');
+            if (v && d.vehicle) v.value = d.vehicle;
+            var p = row.querySelector('[data-field="participants"]');
+            if (p) p.value = d.participants != null ? String(d.participants) : '0';
+            var lbl = row.querySelector('[data-field="label"]');
+            if (lbl) lbl.value = d.label || '';
+            var lat = d.latitude;
+            var lng = d.longitude;
+            if (lat != null && lng != null && lat !== '' && lng !== '') {
+                row.querySelector('[data-field="latitude"]').value = String(lat);
+                row.querySelector('[data-field="longitude"]').value = String(lng);
+                var disp = row.querySelector('[data-coords-display]');
+                if (disp) disp.textContent = lat + ', ' + lng;
+                if (d.distanceKm != null && d.distanceKm !== '') {
+                    var dk = parseFloat(d.distanceKm);
+                    var distH = row.querySelector('[data-field="distance"]');
+                    if (distH) distH.value = String(dk);
+                    var kmSpan = row.querySelector('[data-distance-km]');
+                    if (kmSpan && !isNaN(dk)) kmSpan.textContent = dk.toFixed(2);
+                } else {
+                    requestDomesticDistance(root, row);
+                }
+            }
+            refreshAllTravelLegSums();
+        }
+
+        function addRow(root, template, isInitial) {
+            var tbody = root.querySelector('[data-domestic-rows]');
+            var node = template.content.cloneNode(true);
+            tbody.appendChild(node);
+            var row = tbody.lastElementChild;
+            root._domesticRowSeq = (root._domesticRowSeq || 0) + 1;
+            row.dataset.distanceKey = 'leg_' + root.dataset.instanceId + '_' + root._domesticRowSeq;
+            wireDomesticRow(root, row);
+            refreshAllTravelLegSums();
+            if (!isInitial) scheduleAutosave(root);
+            return row;
+        }
+
+        function ensureMap(root, mapElId) {
+            if (root._leafletMap) return root._leafletMap;
+            var el = document.getElementById(mapElId);
+            if (!el || typeof L === 'undefined') return null;
+            var centerLat = parseFloat(root.dataset.centerLatitude);
+            var centerLng = parseFloat(root.dataset.centerLongitude);
+            if (isNaN(centerLat) || isNaN(centerLng)) { centerLat = 42.5; centerLng = 12.5; }
+            var z = parseInt(root.dataset.mapZoom, 10);
+            if (isNaN(z)) z = 5;
+            var map = L.map(el).setView([centerLat, centerLng], z);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+            root._leafletMap = map;
+            map.on('click', function (e) {
+                var row = root._domesticActiveRow;
+                if (!row) return;
+                var lat = round4(e.latlng.lat);
+                var lng = round4(e.latlng.lng);
+                setRowCoords(root, row, lat, lng);
+                var latSpan = document.querySelector('#map-modal-' + root.dataset.instanceId + ' [data-map-lat]');
+                var lngSpan = document.querySelector('#map-modal-' + root.dataset.instanceId + ' [data-map-lng]');
+                if (latSpan) latSpan.textContent = String(lat);
+                if (lngSpan) lngSpan.textContent = String(lng);
+                var modalEl = document.getElementById('map-modal-' + root.dataset.instanceId);
+                if (modalEl && typeof bootstrap !== 'undefined') {
+                    var bm = bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl);
+                    bm.hide();
+                }
+            });
+            return map;
+        }
+
+        function initDomesticForm(root) {
+            if (root.dataset.studyDomesticInit === '1') return;
+            var inst = root.dataset.instanceId;
+            var template = document.getElementById(inst + '-row-template');
+            if (!template) return;
+
+            root._domesticRowSeq = 0;
+            setAutosaveStatus(root, 'hint');
+
+            if (root.dataset.studyFormReadonly !== '1') {
+                root.querySelector('[data-add-domestic-row]').addEventListener('click', function () {
+                    addRow(root, template, false);
+                });
+
+                var modalEl = document.getElementById('map-modal-' + inst);
+                if (modalEl) {
+                    modalEl.addEventListener('shown.bs.modal', function () {
+                        var map = ensureMap(root, 'map-' + inst);
+                        if (map) setTimeout(function () { map.invalidateSize(); }, 200);
+                    });
+                }
+            }
+
+            var initialRows = [];
+            try {
+                var ir = root.dataset.initialRows;
+                if (ir) initialRows = JSON.parse(ir);
+            } catch (e1) {}
+            if (!Array.isArray(initialRows)) initialRows = [];
+
+            var tbody = root.querySelector('[data-domestic-rows]');
+            tbody.innerHTML = '';
+            if (initialRows.length > 0) {
+                initialRows.forEach(function (d) {
+                    var row = addRow(root, template, true);
+                    fillRowFromSaved(root, row, d);
+                });
+            } else {
+                addRow(root, template, true);
+            }
+            var roTravel = root.dataset.readonlySaveResponse;
+            if (roTravel && root.dataset.studyFormReadonly === '1') {
+                try {
+                    applyTravelLegServerResponse(root, JSON.parse(roTravel));
+                } catch (eTravel) {}
+            }
+            if (root.dataset.studyFormReadonly === '1') {
+                root.querySelectorAll('input, select, button').forEach(function (el) {
+                    el.disabled = true;
+                });
+                var st = root.querySelector('[data-domestic-autosave-status]');
+                if (st) st.classList.add('d-none');
+            }
+            root.dataset.studyDomesticInit = '1';
+            if (root.dataset.studyFormReadonly !== '1') {
+                setTimeout(function () { performAutosave(root); }, 200);
+            }
+        }
+
+        window.initStudyDomesticFormsIn = function (container) {
+            if (!container) return;
+            container.querySelectorAll('[data-study-domestic-form]').forEach(initDomesticForm);
+            refreshAllTravelLegSums();
+        };
+
+    })();
+    </script>
+{% endblock %}

@@ -1,0 +1,357 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ "Study"|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .study-list-page {
+            --study-list-primary: #0d4a82;
+            --study-list-primary-light: #1377ab;
+            --study-list-green: #32a200;
+            --study-list-green-light: #a4c400;
+            --study-list-muted: #5f7287;
+            --study-list-surface: #ffffff;
+        }
+        [data-bs-theme="dark"] .study-list-page {
+            --study-list-muted: #b8c7d8;
+            --study-list-surface: #13263e;
+        }
+        .study-list-page .study-list-status-badge { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; }
+        .study-list-action-btn {
+            width: 10rem;
+            font-weight: 600;
+            justify-content: center;
+        }
+        .study-list-page .table thead.table-light th {
+            background: color-mix(in srgb, var(--study-list-primary) 10%, var(--study-list-surface));
+            color: var(--study-list-primary);
+            border-color: color-mix(in srgb, var(--study-list-primary) 20%, transparent);
+        }
+        [data-bs-theme="dark"] .study-list-page .table thead.table-light th {
+            background: color-mix(in srgb, var(--study-list-primary) 26%, #0f1f33);
+            color: #e6edf6;
+        }
+        .study-list-page .btn.btn-primary {
+            background: linear-gradient(135deg, var(--study-list-primary) 0%, var(--study-list-primary-light) 100%);
+            border: none;
+            color: #fff;
+        }
+        .study-list-page .btn.btn-primary:hover {
+            background: linear-gradient(135deg, var(--study-list-primary-light) 0%, var(--study-list-green) 100%);
+            color: #fff;
+        }
+        .study-list-page .btn.btn-success {
+            background: linear-gradient(135deg, var(--study-list-primary) 0%, var(--study-list-primary-light) 100%);
+            border: none;
+            color: #fff;
+        }
+        .study-list-page .btn.btn-success:hover {
+            background: linear-gradient(135deg, var(--study-list-primary-light) 0%, var(--study-list-primary) 100%);
+            color: #fff;
+        }
+        .study-list-page .study-list-report-btn {
+            background: linear-gradient(135deg, var(--study-list-green) 0%, var(--study-list-green-light) 100%);
+            border: none;
+            color: #15300a;
+        }
+        .study-list-page .study-list-report-btn:hover {
+            background: linear-gradient(135deg, var(--study-list-green) 0%, #c3de3a 100%);
+            color: #102507;
+        }
+        .study-list-page .study-list-action-btn {
+            box-shadow: 0 8px 18px -10px rgba(13, 74, 130, 0.55);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .study-list-page .study-list-action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px -10px rgba(50, 162, 0, 0.4);
+        }
+        [data-bs-theme="dark"] .study-list-page .study-list-action-btn {
+            box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.75);
+        }
+        .study-list-page .text-muted {
+            color: var(--study-list-muted) !important;
+        }
+        .study-list-page .study-list-filters .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--study-list-primary);
+            margin-bottom: 0.35rem;
+        }
+        .study-list-page .study-list-filters .form-select {
+            min-height: 2.3rem;
+            border-color: color-mix(in srgb, var(--study-list-primary) 18%, transparent);
+        }
+        .study-list-page .study-list-reset-btn {
+            min-height: 2.3rem;
+            font-weight: 600;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="study-list-page">
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0">{{ "Study"|trans }}</h4>
+        </div>
+    </div>
+</div>
+
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+{% endfor %}
+
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+{% endfor %}
+
+{% set nameOptions = [] %}
+{% set regionOptions = [] %}
+{% set serviceOptions = [] %}
+{% set studyTypeOptions = [] %}
+{% set statusOptions = [] %}
+{% for study in studies %}
+    {% if study.name and study.name not in nameOptions %}
+        {% set nameOptions = nameOptions|merge([study.name]) %}
+    {% endif %}
+    {% set regionName = study.region ? study.region.name : '-' %}
+    {% if regionName not in regionOptions %}
+        {% set regionOptions = regionOptions|merge([regionName]) %}
+    {% endif %}
+    {% set serviceName = study.service ? study.service.name : '-' %}
+    {% if serviceName not in serviceOptions %}
+        {% set serviceOptions = serviceOptions|merge([serviceName]) %}
+    {% endif %}
+    {% set studyTypeName = study.studyType ? study.studyType.name : '-' %}
+    {% if studyTypeName not in studyTypeOptions %}
+        {% set studyTypeOptions = studyTypeOptions|merge([studyTypeName]) %}
+    {% endif %}
+    {% if study.isSubmitted() %}
+        {% set statusName = study.studyStatus ? study.studyStatus.name : "Submitted"|trans %}
+    {% else %}
+        {% set statusName = study.studyStatus ? study.studyStatus.name : "—" %}
+    {% endif %}
+    {% if statusName not in statusOptions %}
+        {% set statusOptions = statusOptions|merge([statusName]) %}
+    {% endif %}
+{% endfor %}
+
+    <div class="row">
+        <div class="col-12">
+            <a href="{{ path('user_dashboard', {_locale: app.request.locale}) }}" class="btn btn-primary">
+                <i class="fa fa-arrow-left me-1"></i>{{ "Back to Dashboard"|trans }}
+            </a>
+        </div>
+    </div>
+
+
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row g-3 study-list-filters mb-3">
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="study-filter-name" class="form-label">{{ "Name"|trans }}</label>
+                            <select id="study-filter-name" class="form-select study-table-filter" data-filter-key="name">
+                                <option value="">{{ "All"|trans }}</option>
+                                {% for option in nameOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="study-filter-region" class="form-label">{{ "Region"|trans }}</label>
+                            <select id="study-filter-region" class="form-select study-table-filter" data-filter-key="region">
+                                <option value="">{{ "All"|trans }}</option>
+                                {% for option in regionOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="study-filter-service" class="form-label">{{ "Service"|trans }}</label>
+                            <select id="study-filter-service" class="form-select study-table-filter" data-filter-key="service">
+                                <option value="">{{ "All"|trans }}</option>
+                                {% for option in serviceOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="study-filter-type" class="form-label">{{ "Study Type"|trans }}</label>
+                            <select id="study-filter-type" class="form-select study-table-filter" data-filter-key="studyType">
+                                <option value="">{{ "All"|trans }}</option>
+                                {% for option in studyTypeOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="study-filter-status" class="form-label">{{ "Status"|trans }}</label>
+                            <select id="study-filter-status" class="form-select study-table-filter" data-filter-key="status">
+                                <option value="">{{ "All"|trans }}</option>
+                                {% for option in statusOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2 d-flex align-items-end">
+                            <button type="button" id="study-filter-reset" class="btn btn-outline-secondary w-100 study-list-reset-btn">
+                                <i class="fa fa-undo me-1"></i>{{ "Reset filters"|trans }}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Name"|trans }}</th>
+                            <th>{{ "Region"|trans }}</th>
+                            <th>{{ "Service"|trans }}</th>
+                            <th>{{ "Study Type"|trans }}</th>
+                            <th>{{ "Status"|trans }}</th>
+                            <th>{{ "Submitted at"|trans }}</th>
+                            <th>{{ "Start date"|trans }}</th>
+                            <th>{{ "End date"|trans }}</th>
+                            <th>{{ "Unit number"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for study in studies %}
+                            {% set rowRegion = study.region ? study.region.name : '-' %}
+                            {% set rowService = study.service ? study.service.name : '-' %}
+                            {% set rowStudyType = study.studyType ? study.studyType.name : '-' %}
+                            {% if study.isSubmitted() %}
+                                {% set rowStatus = study.studyStatus ? study.studyStatus.name : "Submitted"|trans %}
+                            {% else %}
+                                {% set rowStatus = study.studyStatus ? study.studyStatus.name : "—" %}
+                            {% endif %}
+                            <tr
+                                data-name="{{ study.name|default('')|trim|lower }}"
+                                data-region="{{ rowRegion|trim|lower }}"
+                                data-service="{{ rowService|trim|lower }}"
+                                data-study-type="{{ rowStudyType|trim|lower }}"
+                                data-status="{{ rowStatus|trim|lower }}"
+                            >
+                                <td>{{ study.id }}</td>
+                                <td>{{ study.name }}</td>
+                                <td>{{ rowRegion }}</td>
+                                <td>{{ rowService }}</td>
+                                <td>{{ rowStudyType }}</td>
+                                <td>
+                                    {% if study.isSubmitted() %}
+                                        <span class="badge rounded-pill study-list-status-badge bg-success-subtle text-success border border-success-subtle">
+                                            {{ rowStatus }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge rounded-pill study-list-status-badge bg-warning-subtle text-secondary border border-warning-subtle">
+                                            {{ rowStatus }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if study.submittedAt %}
+                                        <span class="text-nowrap text-body">{{ study.submittedAt|date('Y-m-d') }}</span>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ study.startDate ? study.startDate|date('Y-m-d') : '-' }}</td>
+                                <td>{{ study.endDate ? study.endDate|date('Y-m-d') : '-' }}</td>
+                                <td>{{ study.unitNumber ?? '-' }}</td>
+                                <td>
+                                    <div class="d-flex flex-column gap-2 align-items-start">
+                                        {% if study.isSubmitted() %}
+                                            <a href="{{ path('user_study_process', {_locale: app.request.locale, id: study.id}) }}" class="btn btn-sm btn-success study-list-action-btn">
+                                                <i class="fa fa-eye me-1"></i>{{ "View"|trans }}
+                                            </a>
+                                        {% else %}
+                                            <a href="{{ path('user_study_process', {_locale: app.request.locale, id: study.id}) }}" class="btn btn-sm btn-primary study-list-action-btn">
+                                                <i class="fa fa-edit me-1"></i>{{ "Complete"|trans }}
+                                            </a>
+                                        {% endif %}
+                                        <a href="{{ path('user_study_report', {_locale: app.request.locale, id: study.id}) }}" class="btn btn-sm study-list-action-btn study-list-report-btn">
+                                            <i class="fa fa-file me-1"></i>{{ "Report"|trans }}
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="11" class="text-center text-muted">{{ "No studies yet"|trans }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (() => {
+            const filterSelects = Array.from(document.querySelectorAll('.study-table-filter'));
+            const tableRows = Array.from(document.querySelectorAll('.study-list-page tbody tr[data-name]'));
+            const resetButton = document.getElementById('study-filter-reset');
+
+            if (!filterSelects.length || !tableRows.length) {
+                return;
+            }
+
+            const getAttributeByKey = (row, key) => {
+                const map = {
+                    name: 'name',
+                    region: 'region',
+                    service: 'service',
+                    studyType: 'studyType',
+                    status: 'status'
+                };
+                return (row.dataset[map[key]] || '').trim().toLowerCase();
+            };
+
+            const applyFilters = () => {
+                const activeFilters = filterSelects.reduce((acc, select) => {
+                    const value = (select.value || '').trim().toLowerCase();
+                    if (value !== '') {
+                        acc[select.dataset.filterKey] = value;
+                    }
+                    return acc;
+                }, {});
+
+                tableRows.forEach((row) => {
+                    const visible = Object.entries(activeFilters).every(([key, value]) => getAttributeByKey(row, key) === value);
+                    row.classList.toggle('d-none', !visible);
+                });
+            };
+
+            filterSelects.forEach((select) => {
+                select.addEventListener('change', applyFilters);
+            });
+
+            if (resetButton) {
+                resetButton.addEventListener('click', () => {
+                    filterSelects.forEach((select) => {
+                        select.value = '';
+                    });
+                    applyFilters();
+                });
+            }
+        })();
+    </script>
+{% endblock %}

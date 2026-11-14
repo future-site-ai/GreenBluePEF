@@ -1,0 +1,64 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Emission Factor Value"|trans }}{% endblock %}
+{% block stylesheets %}
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Emission Factor Value'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_emission_factor_value_new') }}">
+                                <i class="fa fa-building mx-2"></i>
+                                {{ "Create New Emission Factor Value"|trans }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Emission Factor"|trans }}</th>
+                            <th>{{ "Impact Category"|trans }}</th>
+                            <th>{{ "Value"|trans }}</th>
+                            <th>{{ "Unit"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for emission_factor_value in emission_factor_values %}
+                            <tr>
+                                <td>{{ emission_factor_value.id }}</td>
+                                <td>{{ emission_factor_value.emissionFactor ? emission_factor_value.emissionFactor.material.name : '' }}</td>
+                                <td>{{ emission_factor_value.impactCategory ? emission_factor_value.impactCategory.name : '' }}</td>
+                                <td>{{ emission_factor_value.value }}</td>
+                                <td>{{ emission_factor_value.unit }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+                                        <a href="{{ path('app_emission_factor_value_edit', {'id': emission_factor_value.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+{% endblock %}

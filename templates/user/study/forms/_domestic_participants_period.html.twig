@@ -1,0 +1,227 @@
+{# Travel-leg forms (domestic + non-domestic): same UI. Built by StudyProcessFormFactory. #}
+{% set readOnly = readOnly ?? false %}
+{% set inst = instanceId %}
+
+<div
+    class="study-domestic-participants card shadow-sm border-0 mb-4"
+    data-study-domestic-form
+    data-study-form-readonly="{{ readOnly ? '1' : '0' }}"
+    data-instance-id="{{ inst }}"
+    data-study-id="{{ studyId }}"
+    data-form-code="{{ formCode }}"
+    data-service-question-id="{{ serviceQuestionId }}"
+    data-study-unit-max="{{ studyUnitMax }}"
+    data-csrf="{{ csrf_token('study_process_form') }}"
+    data-submit-url="{{ path('user_study_form_submit', {id: studyId, _locale: app.request.locale}) }}"
+    data-trans-saving="{{ 'Saving…'|trans }}"
+    data-trans-saved="{{ 'All changes saved'|trans }}"
+    data-trans-sync-hint="{{ 'Changes sync automatically'|trans }}"
+    data-trans-wait-valid="{{ 'Complete or fix rows to sync'|trans }}"
+    data-trans-exceeds-combined="{{ 'Total participants (domestic + non-domestic) cannot exceed the study limit.'|trans }}"
+    data-trans-travel-participants-remaining="{{ 'Travel allocation incomplete: %remaining% participant(s) still to assign (study total %total%).'|trans|e('html_attr') }}"
+    data-trans-travel-participants-complete="{{ 'All study participants are allocated'|trans|e('html_attr') }}"
+    data-trans-total-impact-this-form="{{ 'Total impact (this form)'|trans|e('html_attr') }}"
+    data-trans-impact-unit="{{ 'kg CO₂e'|trans|e('html_attr') }}"
+    data-center-latitude="{{ centerLatitude }}"
+    data-center-longitude="{{ centerLongitude }}"
+    data-map-zoom="{{ centerLabel ? '8' : '5' }}"
+    data-distance-url="{{ path('app_get_distance') }}"
+    data-initial-rows="{{ initialRows|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') }}"
+    data-readonly-save-response="{{ (readonlySaveResponse ?? null) ? readonlySaveResponse|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') : '' }}"
+>
+    <div class="card-header bg-transparent border-bottom pt-4 px-4 pb-4 domestic-form-summary-header">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+            <div>
+                <h5 class="mb-1 fw-semibold d-none">{% if isNonDomestic is defined and isNonDomestic %}{{ "Non-domestic participants by transport"|trans }}{% else %}{{ "Domestic participants by transport"|trans }}{% endif %}</h5>
+                <p class="text-muted small mb-0 domestic-form-subtitle d-none">{{ 'Allocate every study participant to domestic or non-domestic travel. Totals update as you type.'|trans }}</p>
+            </div>
+            <span class="text-muted small domestic-autosave-status align-self-center" data-domestic-autosave-status aria-live="polite"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-lg-7">
+                <div class="domestic-panel domestic-panel--budget rounded-3 border p-3 p-md-4 h-100">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="domestic-panel-icon domestic-panel-icon--budget text-white flex-shrink-0 rounded-3 d-flex align-items-center justify-content-center">
+                            <i class="fa fa-users" aria-hidden="true"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="fw-semibold text-body">{{ 'Participant budget'|trans }}</div>
+                            <div class="text-muted small">{{ 'Shared between domestic and non-domestic forms'|trans }}</div>
+                        </div>
+                    </div>
+                    <div class="row g-2 g-sm-3 mb-3">
+                        <div class="col-sm-6">
+                            <div class="domestic-stat-tile bg-body rounded-3 border px-3 py-3 h-100">
+                                <div class="domestic-stat-tile__label text-uppercase text-muted">{{ 'Study limit'|trans }}</div>
+                                <div class="domestic-stat-tile__value fw-semibold fs-5">{{ studyUnitMax|number_format(2, '.', '') }}</div>
+                                <div class="domestic-stat-tile__hint text-muted small">{{ 'participants'|trans }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="domestic-stat-tile domestic-stat-tile--accent bg-body rounded-3 border px-3 py-3 h-100">
+                                <div class="domestic-stat-tile__label text-uppercase text-muted">{{ 'Still to assign'|trans }}</div>
+                                <div class="domestic-stat-tile__value fw-semibold fs-5 text-primary" data-travel-leg-shared-remaining>{{ sharedRemaining|number_format(2, '.', '') }}</div>
+                                <div class="domestic-stat-tile__hint text-muted small">{{ 'across both forms'|trans }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="domestic-allocation-grid rounded-3 border border-dashed bg-body px-3 py-3">
+                        <div class="text-uppercase text-muted domestic-allocation-grid__title mb-2">{{ 'Allocation overview'|trans }}</div>
+                        <div class="row g-3 row-cols-2 row-cols-md-4 domestic-allocation-grid__stats">
+                            <div class="col">
+                                <span class="d-block text-muted domestic-allocation-grid__k">{{ 'This form'|trans }}</span>
+                                <span class="fw-semibold text-body domestic-allocation-grid__v" data-domestic-sum-this>—</span>
+                            </div>
+                            <div class="col">
+                                <span class="d-block text-muted domestic-allocation-grid__k">{{ 'Other from'|trans }}</span>
+                                <span class="fw-semibold text-body domestic-allocation-grid__v" data-domestic-sum-other>—</span>
+                            </div>
+                            <div class="col">
+                                <span class="d-block text-muted domestic-allocation-grid__k">{{ 'Allocated total'|trans }}</span>
+                                <span class="fw-semibold text-body domestic-allocation-grid__v" data-domestic-sum-combined>—</span>
+                            </div>
+                            <div class="col">
+                                <span class="d-none  text-muted domestic-allocation-grid__k">{{ 'Of limit'|trans }}</span>
+                                <span class=" d-none fw-semibold text-body domestic-allocation-grid__v" data-domestic-sum-limit>{{ studyUnitMax|number_format(2, '.', '') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="domestic-panel domestic-panel--impact rounded-3 border p-3 p-md-4 h-100">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="domestic-panel-icon domestic-panel-icon--impact text-white flex-shrink-0 rounded-3 d-flex align-items-center justify-content-center">
+                            <i class="fa fa-leaf" aria-hidden="true"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="fw-semibold text-body" data-travel-total-impact-label>{{ 'Climate impact'|trans }}</div>
+                            <div class="text-muted small">{{ 'CO₂-equivalent'|trans }}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-baseline gap-2 gap-md-3 mb-2">
+                        <span class="domestic-impact-value display-6 fw-bold text-body mb-0 lh-1" data-travel-form-total-impact>—</span>
+                        <span class="text-muted fs-6" data-travel-impact-unit>{{ 'kg CO₂e'|trans }}</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="text-muted small mb-0">{{ 'Emission factors year'|trans }}</span>
+                        <span class="badge rounded-pill bg-body-secondary border text-body fw-normal d-none" data-travel-impact-year></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="alert domestic-completion-alert py-3 mb-0 d-none rounded-3 border-0 shadow-sm"
+            data-travel-participants-completion
+            role="status"
+        >
+            <div class="d-flex gap-3 align-items-start">
+                <span class="domestic-completion-alert__icon flex-shrink-0" data-travel-participants-completion-icon aria-hidden="true">
+                    <i class="fa fa-info-circle"></i>
+                </span>
+                <p class="mb-0 small domestic-completion-alert__text" data-travel-participants-completion-message></p>
+            </div>
+        </div>
+
+        {% if centerLabel %}
+            <p class="text-muted small mb-0 mt-3 pt-3 border-top domestic-distance-ref">
+                <i class="fa fa-map-marker me-1 text-body-secondary" aria-hidden="true"></i>
+                {{ "Distances are measured from"|trans }} <strong class="text-body">{{ centerLabel }}</strong>
+                <span class="text-body-secondary">({{ centerLatitude|number_format(4, '.', '') }}, {{ centerLongitude|number_format(4, '.', '') }})</span>
+            </p>
+        {% endif %}
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive domestic-table-wrap">
+            <table class="table table-hover align-middle mb-0 domestic-table">
+                <thead>
+                <tr class="text-uppercase text-muted study-form-table-head">
+                    <th class="ps-4">{{ "Vehicle"|trans }}</th>
+                    <th style="width: 140px;">{{ "Participants"|trans }}</th>
+                    <th>{{ "Origin"|trans }}</th>
+                    <th style="width: 110px;">{{ "Distance"|trans }} (km)</th>
+                    <th style="width: 120px;">{{ "Impact"|trans }} ({{ "kg CO₂e"|trans }})</th>
+                    <th class="pe-4 text-end" style="width: 52px;"></th>
+                </tr>
+                </thead>
+                <tbody data-domestic-rows data-instance="{{ inst }}"></tbody>
+            </table>
+        </div>
+
+        {% if not readOnly %}
+        <div class="px-4 py-3 bg-light bg-opacity-50 border-top d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <button type="button" class="btn btn-primary rounded-pill px-4 py-2" data-add-domestic-row>
+                <i class="fa fa-plus me-1"></i>{{ "Add more"|trans }}
+            </button>
+            <p class="text-muted mb-0 study-form-footer-hint">
+                <i class="fa fa-info-circle me-1"></i>{{ "Pick a point on the map with participants."|trans }}
+            </p>
+        </div>
+        {% endif %}
+        <div class="px-4 pb-3">
+            <div class="alert alert-danger py-2 mb-0 d-none rounded-3" data-domestic-error role="alert"></div>
+        </div>
+    </div>
+</div>
+
+<template id="{{ inst }}-row-template">
+    <tr data-domestic-row class="domestic-table-row border-bottom">
+        <td class="ps-4 py-3">
+            <select class="form-select domestic-control shadow-none" data-field="vehicle" name="vehicle[]">
+                <option value="car">{{ "Car"|trans }}</option>
+                <option value="bus">{{ "Bus"|trans }}</option>
+                <option value="boat">{{ "Boat"|trans }}</option>
+                <option value="plane">{{ "Plane"|trans }}</option>
+                <option value="train">{{ "Train"|trans }}</option>
+            </select>
+        </td>
+        <td class="py-3">
+            <input type="number" class="form-control domestic-control shadow-none text-end" min="0" step="1" data-field="participants" name="participants[]" value="0">
+        </td>
+        <td class="py-3">
+            <div class="domestic-origin-cell">
+                <div class="d-flex flex-nowrap align-items-center gap-2 w-100 domestic-origin-input-row">
+                    <button type="button" class="btn btn-outline-primary domestic-map-btn flex-shrink-0" data-open-map>
+                        <i class="fa fa-map-marker me-1"></i>{{ "Map"|trans }}
+                    </button>
+                    <input type="text" class="form-control domestic-control shadow-none flex-grow-1 min-w-0 domestic-label-input" placeholder="{{ 'Place (e.g. Rome)'|trans }}" data-field="label" name="label[]">
+                    <span class="domestic-coords-badge flex-shrink-0 align-self-center" data-coords-display>—</span>
+                </div>
+                <input type="hidden" data-field="latitude" name="latitude[]" value="">
+                <input type="hidden" data-field="longitude" name="longitude[]" value="">
+            </div>
+        </td>
+        <td class="py-3">
+            <span class="domestic-distance-badge text-nowrap" data-distance-km>—</span>
+            <input type="hidden" data-field="distance" name="distance[]" value="">
+        </td>
+        <td class="py-3 text-end small text-body-secondary text-nowrap" data-leg-impact>
+            —
+        </td>
+        <td class="pe-4 text-end py-3">
+            <button type="button" class="btn btn-link text-danger p-1 domestic-remove-btn" data-remove-row title="{{ 'Remove leg'|trans }}" aria-label="{{ 'Remove leg'|trans }}">
+                <i class="bx bx-trash"></i>
+            </button>
+        </td>
+    </tr>
+</template>
+
+<div class="modal fade" id="map-modal-{{ inst }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fs-5">{{ "Choose origin on the map"|trans }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="map-{{ inst }}" class="study-domestic-map" style="height: 400px; width: 100%;"></div>
+                <div class="mt-2 text-muted study-form-modal-meta">
+                    {{ "Latitude"|trans }}: <span data-map-lat>—</span>,
+                    {{ "Longitude"|trans }}: <span data-map-lng>—</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,253 @@
+country_iso2,name,capital,continent,latitude,longitude
+AF,Afghanistan,Kabul,AS,34.52813,69.17233
+AX,Aland Islands,Mariehamn,EU,60.09726,19.93481
+AL,Albania,Tirana,EU,41.32744,19.81866
+DZ,Algeria,Algiers,AF,36.73225,3.08746
+AS,American Samoa,Pago Pago,OC,-14.27806,-170.7025
+AD,Andorra,Andorra la Vella,EU,42.50779,1.52109
+AO,Angola,Luanda,AF,-8.83682,13.23432
+AI,Anguilla,The Valley,NA,18.21704,-63.05783
+AQ,Antarctica,,AN,,
+AG,Antigua and Barbuda,St. John's,NA,,
+AR,Argentina,Buenos Aires,SA,-34.61315,-58.37723
+AM,Armenia,Yerevan,AS,40.17765,44.5126
+AW,Aruba,Oranjestad,NA,12.52398,-70.02703
+AU,Australia,Canberra,OC,-35.28346,149.12807
+AT,Austria,Vienna,EU,48.20849,16.37208
+AZ,Azerbaijan,Baku,AS,40.37767,49.89201
+BS,Bahamas,Nassau,NA,25.05823,-77.34306
+BH,Bahrain,Manama,AS,26.22787,50.58565
+BD,Bangladesh,Dhaka,AS,23.7104,90.40744
+BB,Barbados,Bridgetown,NA,13.10732,-59.62021
+BY,Belarus,Minsk,EU,53.90019,27.56653
+BE,Belgium,Brussels,EU,50.85045,4.34878
+BZ,Belize,Belmopan,NA,17.25376,-88.76401
+BJ,Benin,Porto-Novo,AF,6.49646,2.60359
+BM,Bermuda,Hamilton,NA,32.2949,-64.78303
+BT,Bhutan,Thimphu,AS,27.46609,89.64191
+BO,Bolivia,Sucre,SA,-19.03332,-65.26274
+BQ,"Bonaire, Saint Eustatius and Saba ",,NA,,
+BA,Bosnia and Herzegovina,Sarajevo,EU,43.84864,18.35644
+BW,Botswana,Gaborone,AF,-24.65451,25.90859
+BV,Bouvet Island,,AN,,
+BR,Brazil,Brasilia,SA,,
+IO,British Indian Ocean Territory,Diego Garcia,AS,,
+VG,British Virgin Islands,Road Town,NA,18.42693,-64.62079
+BN,Brunei,Bandar Seri Begawan,AS,4.89035,114.94006
+BG,Bulgaria,Sofia,EU,42.69751,23.32415
+BF,Burkina Faso,Ouagadougou,AF,12.36566,-1.53388
+BI,Burundi,Gitega,AF,-3.42708,29.92463
+CV,Cabo Verde,Praia,AF,14.93152,-23.51254
+KH,Cambodia,Phnom Penh,AS,11.56245,104.91601
+CM,Cameroon,Yaounde,AF,,
+CA,Canada,Ottawa,NA,45.41117,-75.69812
+KY,Cayman Islands,George Town,NA,19.2866,-81.37436
+CF,Central African Republic,Bangui,AF,4.36122,18.55496
+TD,Chad,N'Djamena,AF,12.10672,15.0444
+CL,Chile,Santiago,SA,-33.45694,-70.64827
+CN,China,Beijing,AS,39.9075,116.39723
+CX,Christmas Island,Flying Fish Cove,OC,-10.42172,105.67912
+CC,Cocos Islands,West Island,AS,-12.15681,96.82251
+CO,Colombia,Bogota,SA,,
+KM,Comoros,Moroni,AF,-11.70216,43.25506
+CK,Cook Islands,Avarua,OC,-21.2075,-159.77546
+CR,Costa Rica,San Jose,NA,,
+HR,Croatia,Zagreb,EU,45.81444,15.97798
+CU,Cuba,Havana,NA,23.13302,-82.38304
+CW,Curacao, Willemstad,NA,,
+CY,Cyprus,Nicosia,EU,35.17284,33.35397
+CZ,Czechia,Prague,EU,50.08804,14.42076
+CD,Democratic Republic of the Congo,Kinshasa,AF,-4.32758,15.31357
+DK,Denmark,Copenhagen,EU,55.67594,12.56553
+DJ,Djibouti,Djibouti,AF,11.58901,43.14503
+DM,Dominica,Roseau,NA,15.30174,-61.38808
+DO,Dominican Republic,Santo Domingo,NA,18.47186,-69.89232
+EC,Ecuador,Quito,SA,-0.22985,-78.52495
+EG,Egypt,Cairo,AF,30.06263,31.24967
+SV,El Salvador,San Salvador,NA,13.68935,-89.18718
+GQ,Equatorial Guinea,Ciudad de la Paz,AF,1.5925,10.82361
+ER,Eritrea,Asmara,AF,15.33805,38.93184
+EE,Estonia,Tallinn,EU,59.43696,24.75353
+SZ,Eswatini,Mbabane,AF,-26.31667,31.13333
+ET,Ethiopia,Addis Ababa,AF,9.02497,38.74689
+FK,Falkland Islands,Stanley,SA,-51.69382,-57.85701
+FO,Faroe Islands,Torshavn,EU,,
+FJ,Fiji,Suva,OC,-18.13683,178.42531
+FI,Finland,Helsinki,EU,60.16952,24.93545
+FR,France,Paris,EU,48.85341,2.3488
+GF,French Guiana,Cayenne,SA,4.9381,-52.33455
+PF,French Polynesia,Papeete,OC,-17.5347,-149.56843
+TF,French Southern Territories,Port-aux-Francais,AN,,
+GA,Gabon,Libreville,AF,0.39241,9.45356
+GM,Gambia,Banjul,AF,13.45274,-16.57803
+GE,Georgia,Tbilisi,AS,41.69143,44.83412
+DE,Germany,Berlin,EU,52.52437,13.41053
+GH,Ghana,Accra,AF,5.55602,-0.1969
+GI,Gibraltar,Gibraltar,EU,36.14474,-5.35257
+GR,Greece,Athens,EU,37.98376,23.72784
+GL,Greenland,Nuuk,NA,64.18347,-51.72157
+GD,Grenada,St. George's,NA,,
+GP,Guadeloupe,Basse-Terre,NA,15.99714,-61.73214
+GU,Guam,Hagatna,OC,,
+GT,Guatemala,Guatemala City,NA,14.64072,-90.51327
+GG,Guernsey,St Peter Port,EU,,
+GN,Guinea,Conakry,AF,9.53795,-13.67729
+GW,Guinea-Bissau,Bissau,AF,11.86357,-15.59767
+GY,Guyana,Georgetown,SA,6.80448,-58.15527
+HT,Haiti,Port-au-Prince,NA,18.54349,-72.33881
+HM,Heard Island and McDonald Islands,,AN,,
+HN,Honduras,Tegucigalpa,NA,14.0818,-87.20681
+HK,Hong Kong,Hong Kong,AS,22.27832,114.17469
+HU,Hungary,Budapest,EU,47.49835,19.04045
+IS,Iceland,Reykjavik,EU,,
+IN,India,New Delhi,AS,28.62137,77.2148
+ID,Indonesia,Jakarta,AS,-6.21462,106.84513
+IR,Iran,Tehran,AS,35.69439,51.42151
+IQ,Iraq,Baghdad,AS,33.34058,44.40088
+IE,Ireland,Dublin,EU,53.33306,-6.24889
+IM,Isle of Man,Douglas,EU,54.15,-4.48333
+IL,Israel,Jerusalem,AS,31.76904,35.21633
+IT,Italy,Rome,EU,41.89193,12.51133
+CI,Ivory Coast,Yamoussoukro,AF,6.82055,-5.27674
+JM,Jamaica,Kingston,NA,17.99702,-76.79358
+JP,Japan,Tokyo,AS,35.6895,139.69171
+JE,Jersey,Saint Helier,EU,49.18804,-2.10491
+JO,Jordan,Amman,AS,31.95522,35.94503
+KZ,Kazakhstan,Nur-Sultan,AS,,
+KE,Kenya,Nairobi,AF,-1.28333,36.81667
+KI,Kiribati,Tarawa,OC,1.3278,172.97696
+XK,Kosovo,Pristina,EU,42.67272,21.16688
+KW,Kuwait,Kuwait City,AS,29.367,47.97429
+KG,Kyrgyzstan,Bishkek,AS,42.87,74.59
+LA,Laos,Vientiane,AS,17.96667,102.6
+LV,Latvia,Riga,EU,56.946,24.10589
+LB,Lebanon,Beirut,AS,33.89332,35.50157
+LS,Lesotho,Maseru,AF,-29.31667,27.48333
+LR,Liberia,Monrovia,AF,6.30054,-10.7969
+LY,Libya,Tripoli,AF,32.88743,13.18733
+LI,Liechtenstein,Vaduz,EU,47.14151,9.52154
+LT,Lithuania,Vilnius,EU,54.68916,25.2798
+LU,Luxembourg,Luxembourg,EU,49.60982,6.13268
+MO,Macao,Macao,AS,,
+MG,Madagascar,Antananarivo,AF,-18.91368,47.53613
+MW,Malawi,Lilongwe,AF,-13.96692,33.78725
+MY,Malaysia,Kuala Lumpur,AS,3.1412,101.68653
+MV,Maldives,Male,AS,4.17521,73.50916
+ML,Mali,Bamako,AF,12.60915,-7.97522
+MT,Malta,Valletta,EU,35.89968,14.5148
+MH,Marshall Islands,Majuro,OC,7.08971,171.38027
+MQ,Martinique,Fort-de-France,NA,14.60365,-61.07418
+MR,Mauritania,Nouakchott,AF,18.08581,-15.9785
+MU,Mauritius,Port Louis,AF,-20.16194,57.49889
+YT,Mayotte,Mamoudzou,AF,-12.78234,45.22878
+MX,Mexico,Mexico City,NA,19.42847,-99.12766
+FM,Micronesia,Palikir,OC,6.92477,158.16109
+MD,Moldova,Chisinau,EU,47.00902,28.85938
+MC,Monaco,Monaco,EU,43.73718,7.42145
+MN,Mongolia,Ulaanbaatar,AS,,
+ME,Montenegro,Podgorica,EU,42.44124,19.26309
+MS,Montserrat,Plymouth,NA,16.70555,-62.21292
+MA,Morocco,Rabat,AF,34.01325,-6.83255
+MZ,Mozambique,Maputo,AF,-25.96553,32.58322
+MM,Myanmar,Nay Pyi Taw,AS,19.745,96.12972
+NA,Namibia,Windhoek,AF,-22.55941,17.08323
+NR,Nauru,Yaren,OC,-0.55085,166.9252
+NP,Nepal,Kathmandu,AS,27.70169,85.3206
+AN,Netherlands Antilles,Willemstad,NA,,
+NC,New Caledonia,Noumea,OC,,
+NZ,New Zealand,Wellington,OC,-41.28664,174.77557
+NI,Nicaragua,Managua,NA,12.13282,-86.2504
+NE,Niger,Niamey,AF,13.51366,2.1098
+NG,Nigeria,Abuja,AF,9.05785,7.49508
+NU,Niue,Alofi,OC,-19.05294,-169.91957
+NF,Norfolk Island,Kingston,OC,-29.05459,167.96628
+KP,North Korea,Pyongyang,AS,39.03385,125.75432
+MK,North Macedonia,Skopje,EU,41.99646,21.43141
+MP,Northern Mariana Islands,Saipan,OC,15.21233,145.7545
+NO,Norway,Oslo,EU,59.91273,10.74609
+OM,Oman,Muscat,AS,23.58413,58.40778
+PK,Pakistan,Islamabad,AS,33.72148,73.04329
+PW,Palau,Melekeok,OC,,
+PS,Palestinian Territory,East Jerusalem,AS,31.78336,35.23388
+PA,Panama,Panama City,NA,8.9936,-79.51973
+PG,Papua New Guinea,Port Moresby,OC,-9.47723,147.15089
+PY,Paraguay,Asuncion,SA,,
+PE,Peru,Lima,SA,-12.04318,-77.02824
+PH,Philippines,Manila,AS,14.6042,120.9822
+PN,Pitcairn,Adamstown,OC,-25.06597,-130.10147
+PL,Poland,Warsaw,EU,52.22977,21.01178
+PT,Portugal,Lisbon,EU,38.72509,-9.1498
+PR,Puerto Rico,San Juan,NA,18.46633,-66.10572
+QA,Qatar,Doha,AS,25.28545,51.53096
+CG,Republic of the Congo,Brazzaville,AF,-4.26613,15.28318
+RE,Reunion,Saint-Denis,AF,-20.88231,55.4504
+RO,Romania,Bucharest,EU,44.43225,26.10626
+RU,Russia,Moscow,EU,55.75204,37.61781
+RW,Rwanda,Kigali,AF,-1.94995,30.05885
+BL,Saint Barthelemy,Gustavia,NA,17.89618,-62.84978
+SH,Saint Helena,Jamestown,AF,-15.92488,-5.71816
+KN,Saint Kitts and Nevis,Basseterre,NA,17.2955,-62.72499
+LC,Saint Lucia,Castries,NA,13.9957,-61.00614
+MF,Saint Martin,Marigot,NA,18.06819,-63.08302
+PM,Saint Pierre and Miquelon,Saint-Pierre,NA,46.77914,-56.1773
+VC,Saint Vincent and the Grenadines,Kingstown,NA,13.15527,-61.22742
+WS,Samoa,Apia,OC,-13.83333,-171.76666
+SM,San Marino,San Marino,EU,43.93667,12.44639
+ST,Sao Tome and Principe,Sao Tome,AF,,
+SA,Saudi Arabia,Riyadh,AS,24.68773,46.72185
+SN,Senegal,Dakar,AF,14.6937,-17.44406
+RS,Serbia,Belgrade,EU,44.80401,20.46513
+CS,Serbia and Montenegro,Belgrade,EU,,
+SC,Seychelles,Victoria,AF,-4.62001,55.45501
+SL,Sierra Leone,Freetown,AF,8.48714,-13.2356
+SG,Singapore,Singapore,AS,1.28967,103.85007
+SX,Sint Maarten,Philipsburg,NA,18.026,-63.04582
+SK,Slovakia,Bratislava,EU,48.14816,17.10674
+SI,Slovenia,Ljubljana,EU,46.05108,14.50513
+SB,Solomon Islands,Honiara,OC,-9.43333,159.95
+SO,Somalia,Mogadishu,AF,2.03711,45.34375
+ZA,South Africa,Pretoria,AF,-25.74486,28.18783
+GS,South Georgia and the South Sandwich Islands,Grytviken,AN,-54.28111,-36.5092
+KR,South Korea,Seoul,AS,37.566,126.9784
+SS,South Sudan,Juba,AF,4.85165,31.58247
+ES,Spain,Madrid,EU,40.4165,-3.70256
+LK,Sri Lanka,Colombo,AS,6.93548,79.84868
+SD,Sudan,Khartoum,AF,15.55177,32.53241
+SR,Suriname,Paramaribo,SA,5.86638,-55.16682
+SJ,Svalbard and Jan Mayen,Longyearbyen,EU,78.22334,15.64689
+SE,Sweden,Stockholm,EU,59.32938,18.06871
+CH,Switzerland,Bern,EU,46.94809,7.44744
+SY,Syria,Damascus,AS,33.5102,36.29128
+TW,Taiwan,Taipei,AS,25.05306,121.52639
+TJ,Tajikistan,Dushanbe,AS,38.53575,68.77905
+TZ,Tanzania,Dodoma,AF,-6.17221,35.73947
+TH,Thailand,Bangkok,AS,13.75398,100.50144
+NL,The Netherlands,Amsterdam,EU,52.37403,4.88969
+TL,Timor Leste,Dili,OC,-8.55861,125.57361
+TG,Togo,Lome,AF,,
+TK,Tokelau,,OC,,
+TO,Tonga,Nuku'alofa,OC,,
+TT,Trinidad and Tobago,Port of Spain,NA,10.66668,-61.51889
+TN,Tunisia,Tunis,AF,36.81897,10.16579
+TR,Turkey,Ankara,AS,39.91987,32.85427
+TM,Turkmenistan,Ashgabat,AS,37.95,58.38333
+TC,Turks and Caicos Islands,Cockburn Town,NA,21.46122,-71.14188
+TV,Tuvalu,Funafuti,OC,-8.52425,179.19417
+VI,U.S. Virgin Islands,Charlotte Amalie,NA,18.3419,-64.9307
+UG,Uganda,Kampala,AF,0.31628,32.58219
+UA,Ukraine,Kyiv,EU,50.45466,30.5238
+AE,United Arab Emirates,Abu Dhabi,AS,24.45118,54.39696
+GB,United Kingdom,London,EU,51.50853,-0.12574
+US,United States,Washington,NA,38.89511,-77.03637
+UM,United States Minor Outlying Islands,,OC,,
+UY,Uruguay,Montevideo,SA,-34.90328,-56.18816
+UZ,Uzbekistan,Tashkent,AS,41.26465,69.21627
+VU,Vanuatu,Port Vila,OC,,
+VA,Vatican,Vatican City,EU,41.90268,12.45414
+VE,Venezuela,Caracas,SA,10.48801,-66.87919
+VN,Vietnam,Hanoi,AS,21.0245,105.84117
+WF,Wallis and Futuna,Mata Utu,OC,,
+EH,Western Sahara,El-Aaiun,AF,,
+YE,Yemen,Sanaa,AS,15.35452,44.20646
+ZM,Zambia,Lusaka,AF,-15.40669,28.28713
+ZW,Zimbabwe,Harare,AF,-17.82772,31.05337

@@ -1,0 +1,73 @@
+{% extends 'layouts/layouts-without-nav.html.twig' %}
+{% block title %}{{ 'Environmental footprint calculator'|trans }}{% endblock %}
+{% block content %}
+<header class="navbar navbar-expand-md d-print-none">
+    <div class="container-xl">
+        <a href="{{ path('home_page') }}" class="navbar-brand">
+            <img src="{{ asset('images/logo-long.png') }}" alt="{{ app_name }}" class="logo-h-48">
+        </a>
+        <div class="navbar-nav flex-row order-md-last gap-2">
+            <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn btn-primary">{{ 'Log in'|trans }}</a>
+            {% if registration_enabled %}
+                <a href="{{ path('app_register', {'_locale': 'en'}) }}" class="btn">{{ 'Sign up'|trans }}</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<section class="gbp-cover gbp-hero text-white">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="display-5 fw-bold mb-3">{{ app_name }}</h1>
+                <p class="fs-2 mb-4 opacity-90">
+                    {{ 'A free, open-source tool to estimate the climate footprint (kg CO2 eq) of tourism services and local products.'|trans }}
+                </p>
+                <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn btn-lg btn-light">{{ 'Get started'|trans }}</a>
+                <a href="https://github.com/future-site-ai/greenbluepef" class="btn btn-lg btn-outline-light ms-2" target="_blank" rel="noopener">{{ 'Source code'|trans }}</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gbp-section">
+    <div class="container-xl">
+        <div class="row g-4">
+            {% for card in [
+                {icon: 'bx bx-trip', title: 'Travel', text: 'How visitors reach the destination: car, bus, train, ferry or plane.'},
+                {icon: 'bx bx-bolt-circle', title: 'Energy and water', text: 'Electricity by source and country, water supply and wastewater.'},
+                {icon: 'bx bx-recycle', title: 'Waste', text: 'Office and equipment waste, recycled or sent to landfill.'},
+                {icon: 'bx bx-package', title: 'Equipment and products', text: 'Diving gear, tour materials and products, per unit or per season.'},
+            ] %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="card card-md h-100">
+                        <div class="card-body">
+                            <span class="avatar avatar-md bg-primary-lt text-primary mb-3"><i class="{{ card.icon }} fs-1"></i></span>
+                            <h3 class="card-title">{{ card.title|trans }}</h3>
+                            <p class="text-secondary mb-0">{{ card.text|trans }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="alert alert-info mt-5" role="alert">
+            {{ 'Results are estimates for research and awareness. They are not a certified Product Environmental Footprint (PEF) study. Every emission factor shows its source and licence.'|trans }}
+        </div>
+    </div>
+</section>
+
+<footer class="footer footer-transparent">
+    <div class="container-xl">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-auto">
+                <img src="{{ asset('images/ecoroute.png') }}" alt="ecoRoute" height="56" class="me-3">
+                <img src="{{ asset('images/eu-funded.png') }}" alt="{{ 'Funded by the European Union'|trans }}" height="44">
+            </div>
+            <div class="col-lg text-lg-end small text-secondary">
+                <a href="{{ path('app_privacy', {'_locale': 'en'}) }}">{{ 'Privacy'|trans }}</a> &middot;
+                {{ app_name }} &middot; {{ 'Open-source software (MIT)'|trans }}
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}

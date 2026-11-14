@@ -1,0 +1,91 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Category"|trans }}{% endblock %}
+{% block stylesheets %}
+
+
+
+
+{% endblock %}
+
+{% block content %}
+
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Category'|trans }) }}
+
+
+
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-3">
+                        <a class="btn btn-outline-primary px-4" href="{{ path('app_category_reorder', { _locale: app.request.locale }) }}">
+                            <i class="fa fa-sort me-2" aria-hidden="true"></i>
+                            {{ 'Reorder categories'|trans }}
+                        </a>
+                        <a class="btn btn-success px-5" href="{{ path('app_category_new', { _locale: app.request.locale }) }}">
+                            <i class="fa fa-building mx-2" aria-hidden="true"></i>
+                            {{ "Create New Category"|trans }}
+                        </a>
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Order"|trans }}</th>
+                            <th>{{ "Code"|trans }}</th>
+                            <th>{{ "Name"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for category in categories %}
+                            <tr>
+                                <td>{{ category.id }}</td>
+                                <td>{{ category.sortOrder }}</td>
+                                <td>{{ category.code }}</td>
+                                <td>{{ category.translate(app.request.locale,false).getTranslatedName }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+
+                                        <a href="{{ path('app_category_edit', {'id': category.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+                                    </div>
+                                   {# <a href="{{ path('app_category_show', {'id': category.id}) }}">show</a>
+                                    <a href="{{ path('app_category_edit', {'id': category.id}) }}">edit</a>#}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5">{{ "no records found"|trans }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+
+
+                </div>
+            </div>
+        </div> <!-- end col -->
+    </div> <!-- end row -->
+
+
+{% endblock %}
+
+{% block javascripts %}
+
+    <!-- Required datatable js -->
+    <!-- Buttons examples -->
+
+    <!-- Responsive examples -->
+
+    <!-- Datatable init js -->
+
+{% endblock %}

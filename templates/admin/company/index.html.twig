@@ -1,0 +1,97 @@
+
+
+
+
+
+
+
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Companies"|trans }}{% endblock %}
+{% block stylesheets %}
+
+
+
+
+{% endblock %}
+
+{% block content %}
+
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Companies'|trans }) }}
+
+
+
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_company_new') }}">
+                                <i class="fa fa-building mx-2"></i>
+                                {{ "Create New Company"|trans }}
+                            </a>
+                        </div>
+
+
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Company_name</th>
+                            <th>Address</th>
+                            <th>Phone_number</th>
+                            <th>Created_at</th>
+                            <th>Deleted_at</th>
+                            <th>actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for company in companies %}
+                            <tr>
+                                <td>{{ company.id }}</td>
+                                <td>{{ company.companyName }}</td>
+                                <td>{{ company.address }}</td>
+                                <td>{{ company.phoneNumber }}</td>
+                                <td>{{ company.createdAt ? company.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+                                <td>{{ company.deletedAt ? company.deletedAt|date('Y-m-d H:i:s') : '' }}</td>
+                                <td>
+
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+
+                                        <a href="{{ path('app_company_edit', {'id': company.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div> <!-- end col -->
+    </div> <!-- end row -->
+
+
+{% endblock %}
+
+{% block javascripts %}
+
+    <!-- Required datatable js -->
+    <!-- Buttons examples -->
+
+    <!-- Responsive examples -->
+
+    <!-- Datatable init js -->
+
+{% endblock %}

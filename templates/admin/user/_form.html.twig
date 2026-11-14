@@ -1,0 +1,95 @@
+{{ form_start(form,{'attr': {'class':''}}) }}
+
+
+    <div class="row">
+
+        <div class="col-md-12">
+            <div class="mb-3">
+                {{ form_label(form.email, 'Email'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set emailClass = form.email.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+                {{ form_widget(form.email, {'attr': {'class': emailClass, 'placeholder': 'Email'|trans}}) }}
+                {% if not form.email.vars.valid %}
+                    {% for error in form.email.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="mb-3">
+                {{ form_label(form.password.first, 'Password'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set passwordfirstClass = form.password.first.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+                {{ form_widget(form.password.first, {'attr': {'class': passwordfirstClass, 'placeholder': 'Password'|trans}}) }}
+                {% if not form.password.first.vars.valid %}
+                    {% for error in form.password.first.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                {{ form_label(form.password.second, 'Repeat password'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set passwordsecondClass = form.password.second.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+                {{ form_widget(form.password.second, {'attr': {'class': passwordsecondClass, 'placeholder': 'Repeat password'|trans}}) }}
+                {% if not form.password.second.vars.valid %}
+                    {% for error in form.password.second.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="mb-3">
+                {{ form_label(form.first_name, 'First Name'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set first_nameClass = form.first_name.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+                {{ form_widget(form.first_name, {'attr': {'class': first_nameClass, 'placeholder': 'First Name'|trans}}) }}
+                {% if not form.first_name.vars.valid %}
+                    {% for error in form.first_name.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                {{ form_label(form.last_name, 'Last Name'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set last_nameClass = form.last_name.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+                {{ form_widget(form.last_name, {'attr': {'class': last_nameClass, 'placeholder': 'Last Name'|trans}}) }}
+                {% if not form.last_name.vars.valid %}
+                    {% for error in form.last_name.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <div>
+        <button type="submit" class="btn btn-primary w-md">{{ button_label|default('Save') }}</button>
+    </div>
+{{ form_end(form) }}
+
+

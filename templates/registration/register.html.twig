@@ -1,0 +1,35 @@
+{% extends 'layouts/auth.html.twig' %}
+{% block title %}{{ 'Register'|trans }}{% endblock %}
+{% block auth_card %}
+    <h2 class="h2 text-center mb-4">{{ 'Create a new account'|trans }}</h2>
+    {{ form_errors(registrationForm) }}
+    {{ form_start(registrationForm, {'attr': {'novalidate': 'novalidate'}}) }}
+        <div class="mb-3">
+            {{ form_label(registrationForm.email, 'Email'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control', 'placeholder': 'you@example.org', 'autocomplete': 'email'}}) }}
+            {{ form_errors(registrationForm.email) }}
+        </div>
+        <div class="mb-3">
+            {{ form_label(registrationForm.plainPassword, 'Password'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control', 'autocomplete': 'new-password'}}) }}
+            {{ form_errors(registrationForm.plainPassword) }}
+        </div>
+        <div class="mb-3">
+            <label class="form-check">
+                {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'form-check-input'}}) }}
+                <span class="form-check-label">
+                    {{ 'I agree to the'|trans }} <a href="{{ path('app_privacy', {'_locale': app.request.locale}) }}" target="_blank">{{ 'privacy notice'|trans }}</a>
+                </span>
+            </label>
+            {{ form_errors(registrationForm.agreeTerms) }}
+        </div>
+        <div class="form-footer">
+            <button type="submit" class="btn btn-primary w-100">{{ 'Create account'|trans }}</button>
+        </div>
+    {{ form_end(registrationForm) }}
+{% endblock %}
+{% block auth_after %}
+    <div class="text-center text-secondary mt-3">
+        {{ 'Already have an account?'|trans }} <a href="{{ path('app_login', {'_locale': app.request.locale}) }}">{{ 'Sign in'|trans }}</a>
+    </div>
+{% endblock %}

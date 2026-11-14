@@ -1,0 +1,462 @@
+{% set readOnly = readOnly ?? false %}
+<div
+    class="study-diving-equipment-gear card shadow-sm border-0 mb-4"
+    data-study-diving-equipment-gear-form
+    data-study-form-readonly="{{ readOnly ? '1' : '0' }}"
+    data-instance-id="{{ instanceId }}"
+    data-study-id="{{ studyId }}"
+    data-form-code="{{ formCode }}"
+    data-service-question-id="{{ serviceQuestionId }}"
+    data-csrf="{{ csrf_token('study_process_form') }}"
+    data-submit-url="{{ path('user_study_form_submit', {id: studyId, _locale: app.request.locale}) }}"
+    data-trans-saving="{{ 'Saving…'|trans }}"
+    data-trans-saved="{{ 'All changes saved'|trans }}"
+    data-trans-sync-hint="{{ 'Changes sync automatically'|trans }}"
+    data-trans-total-impact="{{ 'Total climate impact'|trans|e('html_attr') }}"
+    data-trans-kg-co2e="{{ 'kg CO₂e'|trans|e('html_attr') }}"
+    data-trans-chart-title="{{ 'Impact by category'|trans|e('html_attr') }}"
+    data-trans-chart-empty="{{ 'Enter quantities to see the chart.'|trans|e('html_attr') }}"
+    data-trans-label-suits="{{ 'Diving suits'|trans|e('html_attr') }}"
+    data-trans-label-fins="{{ 'Fins'|trans|e('html_attr') }}"
+    data-trans-label-tools="{{ 'Masks, snorkels'|trans|e('html_attr') }}"
+    data-trans-label-tanks="{{ 'Tanks'|trans|e('html_attr') }}"
+    data-trans-label-bcd="{{ 'BCD'|trans|e('html_attr') }}"
+    data-trans-label-regulator="{{ 'Regulator'|trans|e('html_attr') }}"
+    data-trans-factors-year="{{ 'Emission factors year'|trans|e('html_attr') }}"
+    data-initial-data="{{ initialData|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') }}"
+>
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="mb-0 fw-semibold">{{ 'Equipment & gears'|trans }}</h5>
+        <span class="text-muted study-form-autosave-status" data-deg-autosave-status aria-live="polite"></span>
+    </div>
+    <div class="card-body px-3 py-3">
+        <div class="row g-3">
+            <div class="col-12 col-md-6 col-xl-2">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-tshirt-crew"></i></div>
+                    <div class="card-body">
+                        <h4 class="h5 card-title">{{ 'Diving suits'|trans }}</h4>
+                        <label class="form-label" for="{{ instanceId }}-suits-material">{{ 'Material'|trans }}</label>
+                        <select id="{{ instanceId }}-suits-material" class="form-select mb-3" data-deg-suits-material>
+                            {% for m in suitsMaterials %}
+                                <option value="{{ m.code }}">{{ m.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <label class="form-label" for="{{ instanceId }}-suits-number">{{ 'N. suits'|trans }}</label>
+                        <input type="number" min="0" step="1" placeholder="0" class="form-control" id="{{ instanceId }}-suits-number" data-deg-suits-count>
+                    </div>
+                    <div class="card-body border-top text-center text-primary">
+                        <span class="fw-bold" data-deg-result-suits>0</span> (kgCO<sub>2</sub>eq)
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-2">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-diving-flippers"></i></div>
+                    <div class="card-body">
+                        <h4 class="h5 card-title">{{ 'Fins'|trans }}</h4>
+                        <label class="form-label" for="{{ instanceId }}-fins-material">{{ 'Material'|trans }}</label>
+                        <select id="{{ instanceId }}-fins-material" class="form-select mb-3" data-deg-fins-material>
+                            {% for m in finsMaterials %}
+                                <option value="{{ m.code }}">{{ m.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <label class="form-label" for="{{ instanceId }}-fins-number">{{ 'N. fins'|trans }}</label>
+                        <input type="number" min="0" step="1" placeholder="0" class="form-control" id="{{ instanceId }}-fins-number" data-deg-fins-count>
+                    </div>
+                    <div class="card-body border-top text-center text-warning">
+                        <span class="fw-bold" data-deg-result-fins>0</span> (kgCO<sub>2</sub>eq)
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-2">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-diving-snorkel"></i></div>
+                    <div class="card-body">
+                        <h4 class="h5 card-title">{{ 'Masks, snorkels'|trans }}</h4>
+                        <label class="form-label" for="{{ instanceId }}-tools-material">{{ 'Material'|trans }}</label>
+                        <select id="{{ instanceId }}-tools-material" class="form-select mb-3" data-deg-tools-material>
+                            {% for m in toolsMaterials %}
+                                <option value="{{ m.code }}">{{ m.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <label class="form-label" for="{{ instanceId }}-tools-number">{{ 'N. masks/snorkels'|trans }}</label>
+                        <input type="number" min="0" step="1" placeholder="0" class="form-control" id="{{ instanceId }}-tools-number" data-deg-tools-count>
+                    </div>
+                    <div class="card-body border-top text-center text-info">
+                        <span class="fw-bold" data-deg-result-tools>0</span> (kgCO<sub>2</sub>eq)
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-2">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-diving-scuba-tank"></i></div>
+                    <div class="card-body">
+                        <h4 class="h5 card-title">{{ 'Tanks'|trans }}</h4>
+                        <label class="form-label" for="{{ instanceId }}-tanks-material">{{ 'Material'|trans }}</label>
+                        <select id="{{ instanceId }}-tanks-material" class="form-select mb-3" data-deg-tanks-material>
+                            {% for m in tanksMaterials %}
+                                <option value="{{ m.code }}">{{ m.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <label class="form-label" for="{{ instanceId }}-tanks-number">{{ 'N. tanks'|trans }}</label>
+                        <input type="number" min="0" step="1" placeholder="0" class="form-control" id="{{ instanceId }}-tanks-number" data-deg-tanks-count>
+                    </div>
+                    <div class="card-body border-top text-center text-danger">
+                        <span class="fw-bold" data-deg-result-tanks>0</span> (kgCO<sub>2</sub>eq)
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-2">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-lifebuoy"></i></div>
+                    <div class="card-body">
+                        <h4 class="h5 card-title">{{ 'BCD'|trans }} <small class="text-muted">({{ 'Buoyancy control device'|trans }})</small></h4>
+                        <label class="form-label" for="{{ instanceId }}-bcd-number">{{ 'N. BCD'|trans }}</label>
+                        <input type="number" min="0" step="1" placeholder="0" class="form-control" id="{{ instanceId }}-bcd-number" data-deg-bcd-count>
+                    </div>
+                    <div class="card-body border-top text-center text-success">
+                        <span class="fw-bold" data-deg-result-bcd>0</span> (kgCO<sub>2</sub>eq)
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-2">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-gauge"></i></div>
+                    <div class="card-body">
+                        <h4 class="h5 card-title">{{ 'Regulator'|trans }}</h4>
+                        <label class="form-label" for="{{ instanceId }}-regulator-number">{{ 'N. regulators'|trans }}</label>
+                        <input type="number" min="0" step="1" placeholder="0" class="form-control" id="{{ instanceId }}-regulator-number" data-deg-regulator-count>
+                    </div>
+                    <div class="card-body border-top text-center text-secondary">
+                        <span class="fw-bold" data-deg-result-regulator>0</span> (kgCO<sub>2</sub>eq)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4 align-items-stretch g-3">
+            <div class="col-lg-6">
+                <p class="text-muted study-form-intro mb-3">
+                    {{ 'Choose materials and quantities; values are saved automatically.'|trans }}
+                </p>
+                <div class="rounded-3 border bg-body-secondary bg-opacity-50 p-4">
+                    <div class="text-uppercase text-muted small fw-semibold mb-1" style="letter-spacing: 0.04em;">{{ 'Total climate impact'|trans }}</div>
+                    <div class="d-flex flex-wrap align-items-baseline gap-2 gap-md-3">
+                        <span class="display-6 fw-bold text-body mb-0 lh-sm" data-deg-total-kg>—</span>
+                        <span class="text-muted">{{ 'kg CO₂e'|trans }}</span>
+                        <span class="badge rounded-pill bg-body border text-body-secondary fw-normal d-none" data-deg-total-year></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="rounded-3 border bg-body p-3 h-100 d-flex flex-column" style="min-height: 280px;">
+                    <div class="fw-semibold text-body mb-2">{{ 'Impact by category'|trans }}</div>
+                    <div class="position-relative flex-grow-1 d-flex align-items-center justify-content-center" style="min-height: 220px;">
+                        <canvas id="{{ instanceId }}-equipment-chart-canvas" class="w-100 d-none" style="max-height: 240px;" aria-hidden="true"></canvas>
+                        <p class="position-absolute text-muted small text-center px-3 mb-0" data-deg-chart-empty>{{ 'Enter quantities to see the chart.'|trans }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-danger py-2 mt-3 mb-0 d-none rounded-3" data-deg-error role="alert"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var root = document.querySelector('[data-study-diving-equipment-gear-form][data-instance-id="{{ instanceId }}"]');
+    if (!root) return;
+    var AUTOSAVE_MS = 500;
+
+    function num(el) {
+        if (!el) return 0;
+        var v = parseFloat(el.value);
+        return isNaN(v) || v < 0 ? 0 : v;
+    }
+
+    function matSel(name) {
+        var s = root.querySelector('[data-deg-' + name + '-material]');
+        return s ? String(s.value || '') : '';
+    }
+
+    function buildRows() {
+        return [{
+            suits: { materialCode: matSel('suits'), count: num(root.querySelector('[data-deg-suits-count]')) },
+            fins: { materialCode: matSel('fins'), count: num(root.querySelector('[data-deg-fins-count]')) },
+            tools: { materialCode: matSel('tools'), count: num(root.querySelector('[data-deg-tools-count]')) },
+            tanks: { materialCode: matSel('tanks'), count: num(root.querySelector('[data-deg-tanks-count]')) },
+            bcd: { count: num(root.querySelector('[data-deg-bcd-count]')) },
+            regulator: { count: num(root.querySelector('[data-deg-regulator-count]')) }
+        }];
+    }
+
+    function fillFromInitial() {
+        var raw = root.dataset.initialData || '{}';
+        var data = {};
+        try { data = JSON.parse(raw); } catch (e) { data = {}; }
+        if (!data || typeof data !== 'object') return;
+
+        function setMat(prefix, block) {
+            if (!block || typeof block !== 'object') return;
+            var s = root.querySelector('[data-deg-' + prefix + '-material]');
+            if (s && block.materialCode != null) {
+                var want = String(block.materialCode);
+                for (var i = 0; i < s.options.length; i++) {
+                    if (s.options[i].value === want) {
+                        s.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+            var inp = root.querySelector('[data-deg-' + prefix + '-count]');
+            if (inp && block.count != null) inp.value = String(block.count);
+        }
+        setMat('suits', data.suits);
+        setMat('fins', data.fins);
+        setMat('tools', data.tools);
+        setMat('tanks', data.tanks);
+        var bcdIn = root.querySelector('[data-deg-bcd-count]');
+        if (bcdIn && data.bcd && data.bcd.count != null) {
+            bcdIn.value = String(data.bcd.count);
+        }
+        var regIn = root.querySelector('[data-deg-regulator-count]');
+        if (regIn && data.regulator && data.regulator.count != null) {
+            regIn.value = String(data.regulator.count);
+        }
+
+        if (data.impactKg != null) {
+            var totalEl = root.querySelector('[data-deg-total-kg]');
+            var total = parseFloat(data.impactKg);
+            if (totalEl && !isNaN(total)) {
+                totalEl.textContent = formatTotalKg(total);
+            }
+        }
+    }
+
+    function setStatus(mode, errorMessage) {
+        var st = root.querySelector('[data-deg-autosave-status]');
+        if (!st) return;
+        st.classList.remove('text-success', 'text-danger', 'text-muted');
+        if (mode === 'saving') {
+            st.textContent = root.dataset.transSaving || 'Saving...';
+            st.classList.add('text-muted');
+        } else if (mode === 'saved') {
+            st.textContent = root.dataset.transSaved || 'Saved';
+            st.classList.add('text-success');
+        } else if (mode === 'error') {
+            st.textContent = errorMessage || 'Error';
+            st.classList.add('text-danger');
+        } else {
+            st.textContent = root.dataset.transSyncHint || '';
+            st.classList.add('text-muted');
+        }
+    }
+
+    function withChartJs(fn) {
+        if (typeof Chart !== 'undefined') {
+            fn();
+            return;
+        }
+        if (!window._degChartJsCallbacks) window._degChartJsCallbacks = [];
+        window._degChartJsCallbacks.push(fn);
+        if (window._degChartJsLoading) return;
+        window._degChartJsLoading = true;
+        var s = document.createElement('script');
+        s.src = '{{ asset('vendor/chartjs/dist/chart.umd.js') }}';
+        s.async = true;
+        s.onload = function () {
+            window._degChartJsLoading = false;
+            var cbs = window._degChartJsCallbacks || [];
+            window._degChartJsCallbacks = [];
+            cbs.forEach(function (f) { try { f(); } catch (e) {} });
+        };
+        s.onerror = function () {
+            window._degChartJsLoading = false;
+            window._degChartJsCallbacks = [];
+        };
+        document.head.appendChild(s);
+    }
+
+    function degLabelForCategory(k) {
+        var prop = {
+            suits: 'transLabelSuits',
+            fins: 'transLabelFins',
+            tools: 'transLabelTools',
+            tanks: 'transLabelTanks',
+            bcd: 'transLabelBcd',
+            regulator: 'transLabelRegulator'
+        }[k];
+        return (prop && root.dataset[prop]) ? root.dataset[prop] : k;
+    }
+
+    function updateEquipmentChart(map) {
+        var canvasId = '{{ instanceId }}-equipment-chart-canvas';
+        var canvas = document.getElementById(canvasId);
+        var emptyEl = root.querySelector('[data-deg-chart-empty]');
+        if (!canvas) return;
+
+        var keys = ['suits', 'fins', 'tools', 'tanks', 'bcd', 'regulator'];
+        var palette = ['#0d6efd', '#ffc107', '#0dcaf0', '#dc3545', '#198754', '#6c757d'];
+        var labels = [];
+        var data = [];
+        var colors = [];
+        keys.forEach(function (k, i) {
+            var v = map && map[k] != null ? parseFloat(map[k]) : 0;
+            if (isNaN(v) || v <= 1e-9) return;
+            labels.push(degLabelForCategory(k));
+            data.push(v);
+            colors.push(palette[i % palette.length]);
+        });
+
+        function showEmpty(show) {
+            if (emptyEl) emptyEl.classList.toggle('d-none', !show);
+            canvas.classList.toggle('d-none', show);
+        }
+
+        if (data.length === 0) {
+            if (root._degChart) {
+                root._degChart.destroy();
+                root._degChart = null;
+            }
+            showEmpty(true);
+            return;
+        }
+        showEmpty(false);
+
+        withChartJs(function () {
+            if (typeof Chart === 'undefined') return;
+            var ctx = canvas.getContext('2d');
+            if (root._degChart) {
+                root._degChart.destroy();
+                root._degChart = null;
+            }
+            root._degChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: typeof getComputedStyle !== 'undefined'
+                            ? (getComputedStyle(document.body).getPropertyValue('--bs-body-bg') || '#fff').trim() || '#fff'
+                            : '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) {
+                                    var val = ctx.raw;
+                                    var sum = ctx.dataset.data.reduce(function (a, b) { return a + b; }, 0);
+                                    var pct = sum > 0 ? ((val / sum) * 100).toFixed(1) : '0';
+                                    return ctx.label + ': ' + Number(val).toFixed(2) + ' (' + pct + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    }
+
+    function formatTotalKg(n) {
+        if (typeof n !== 'number' || isNaN(n)) return '—';
+        return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function applyServerPayload(json) {
+        if (!json || !json.payload || json.payload.form !== 'diving_equipment_gear') return;
+        var p = json.payload;
+        var map = p.perCategoryKg;
+
+        var totalEl = root.querySelector('[data-deg-total-kg]');
+        if (totalEl) {
+            var tot = typeof p.totalKg === 'number' ? p.totalKg : (typeof json.totalEmissions === 'number' ? json.totalEmissions : null);
+            totalEl.textContent = formatTotalKg(tot);
+        }
+        var yearEl = root.querySelector('[data-deg-total-year]');
+        if (yearEl) {
+            if (p.studyReferenceYear != null) {
+                var yLbl = root.dataset.transFactorsYear || '';
+                yearEl.textContent = yLbl ? (yLbl + ' ' + String(p.studyReferenceYear)) : String(p.studyReferenceYear);
+                yearEl.classList.remove('d-none');
+            } else {
+                yearEl.textContent = '';
+                yearEl.classList.add('d-none');
+            }
+        }
+
+        if (map && typeof map === 'object') {
+            var keys = ['suits', 'fins', 'tools', 'tanks', 'bcd', 'regulator'];
+            keys.forEach(function (k) {
+                var el = root.querySelector('[data-deg-result-' + k + ']');
+                if (el && map[k] != null) {
+                    var x = parseFloat(map[k]);
+                    el.textContent = isNaN(x) ? '0' : x.toFixed(2);
+                }
+            });
+        }
+        updateEquipmentChart(map && typeof map === 'object' ? map : {});
+    }
+
+    function scheduleSave() {
+        clearTimeout(root._degSaveTimer);
+        root._degSaveTimer = setTimeout(performSave, AUTOSAVE_MS);
+    }
+
+    function performSave() {
+        var err = root.querySelector('[data-deg-error]');
+        if (err) err.classList.add('d-none');
+        setStatus('saving');
+        fetch(root.dataset.submitUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+                _token: root.dataset.csrf,
+                formCode: root.dataset.formCode,
+                studyId: parseInt(root.dataset.studyId, 10),
+                serviceQuestionId: parseInt(root.dataset.serviceQuestionId, 10),
+                rows: buildRows()
+            })
+        }).then(function (r) {
+            return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
+        }).then(function (result) {
+            if (result.ok && result.json) {
+                applyServerPayload(result.json);
+                setStatus('saved');
+                clearTimeout(root._degSavedTimer);
+                root._degSavedTimer = setTimeout(function () { setStatus('hint'); }, 2000);
+                return;
+            }
+            var msg = (result.json && result.json.error) ? result.json.error : ('HTTP ' + result.status);
+            if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+            setStatus('error', msg);
+        }).catch(function (e) {
+            var msg = String((e && e.message) || 'Network error');
+            if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+            setStatus('error', msg);
+        });
+    }
+
+    if (root.dataset.studyFormReadonly === '1') {
+        fillFromInitial();
+        root.querySelectorAll('input, select, button').forEach(function (el) { el.disabled = true; });
+        var stRo = root.querySelector('[data-deg-autosave-status]');
+        if (stRo) stRo.classList.add('d-none');
+        return;
+    }
+
+    fillFromInitial();
+    setStatus('hint');
+    scheduleSave();
+    root.querySelectorAll('input, select').forEach(function (el) {
+        el.addEventListener('input', scheduleSave);
+        el.addEventListener('change', scheduleSave);
+    });
+})();
+</script>

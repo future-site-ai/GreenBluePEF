@@ -1,0 +1,118 @@
+{{ form_start(form) }}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.name, 'Name'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set nameClass = form.name.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.name, {'attr': {'class': nameClass, 'placeholder': 'Name'|trans}}) }}
+            {% if not form.name.vars.valid %}
+                {% for error in form.name.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.code, 'Code'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set codeClass = form.code.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.code, {'attr': {'class': codeClass, 'placeholder': 'Code'|trans}}) }}
+            {% if not form.code.vars.valid %}
+                {% for error in form.code.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.material_category, 'Material Category'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set materialCategoryClass = form.material_category.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.material_category, {'attr': {'class': materialCategoryClass, 'placeholder': 'Select one'|trans}}) }}
+            {% if not form.material_category.vars.valid %}
+                {% for error in form.material_category.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="mb-3">
+            {{ form_label(form.photo, 'Photo'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set photoClass = form.photo.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.photo, {'attr': {'class': photoClass}}) }}
+            {% if not form.photo.vars.valid %}
+                {% for error in form.photo.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    {% if form.vars.value is not null and form.vars.value.photo %}
+    <div class="col-md-4" id="photo-preview-container">
+        <div class="mb-3">
+            <p class="form-label">{{ 'Current Photo'|trans }}</p>
+            <div class="mb-2 d-flex align-items-center">
+                <img src="{{ asset('uploads/materials/' ~ form.vars.value.photo) }}" alt="photo" width="100" class="img-thumbnail">
+                <button type="button" class="btn btn-sm btn-outline-danger ms-2" id="delete-photo-btn" title="{{ 'Delete current photo'|trans }}">
+                    <i class="fa fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div>
+    <button type="submit" class="btn btn-primary w-md">{{ button_label|default('Save') }}</button>
+</div>
+{{ form_end(form) }}
+
+{% if form.vars.value is not null and form.vars.value.photo %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const deleteBtn = document.getElementById('delete-photo-btn');
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (confirm('{{ "Are you sure you want to delete the photo?"|trans }}')) {
+                    fetch('{{ path("app_material_delete_photo", {id: form.vars.value.id}) }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({
+                            _token: '{{ csrf_token("delete_photo" ~ form.vars.value.id) }}'
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById('photo-preview-container').remove();
+                        } else {
+                            alert('{{ "Failed to delete photo."|trans }}');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('{{ "An error occurred."|trans }}');
+                    });
+                }
+            });
+        }
+    });
+</script>
+{% endif %}

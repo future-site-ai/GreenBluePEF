@@ -1,0 +1,377 @@
+{% set readOnly = readOnly ?? false %}
+<div
+    class="study-product-period card shadow-sm border-0 mb-4"
+    data-study-product-period-form
+    data-study-form-readonly="{{ readOnly ? '1' : '0' }}"
+    data-instance-id="{{ instanceId }}"
+    data-study-id="{{ studyId }}"
+    data-form-code="{{ formCode }}"
+    data-service-question-id="{{ serviceQuestionId }}"
+    data-default-qty="{{ defaultQty }}"
+    data-csrf="{{ csrf_token('study_process_form') }}"
+    data-submit-url="{{ path('user_study_form_submit', {id: studyId, _locale: app.request.locale}) }}"
+    data-trans-saving="{{ 'Saving…'|trans }}"
+    data-trans-saved="{{ 'All changes saved'|trans }}"
+    data-trans-sync-hint="{{ 'Changes sync automatically'|trans }}"
+    data-trans-no-materials="{{ 'No materials are linked to this question yet. An administrator can assign them in Service question → Materials.'|trans }}"
+    data-initial-data="{{ initialData|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') }}"
+    data-readonly-save-response="{{ (readonlySaveResponse ?? null) ? readonlySaveResponse|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') : '' }}"
+>
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="mb-0 fw-semibold">{{ 'Product '|trans }}</h5>
+        <span class="text-muted study-form-autosave-status" data-product-autosave-status aria-live="polite"></span>
+    </div>
+    <div class="card-body px-4 py-3">
+        <p class="text-muted mb-4 study-form-intro">
+            {{ 'Select the product and update the quantity. Quantity starts from the study unit number and can be changed. Impact is updated automatically.'|trans }}
+        </p>
+
+        {% if productMaterials is empty %}
+            <div class="alert alert-light border rounded-3 mb-0" role="status" data-product-no-materials>
+                <p class="mb-0 small text-muted">{{ 'No materials are linked to this question yet. An administrator can assign them in Service question → Materials.'|trans }}</p>
+            </div>
+        {% else %}
+            <div class="row g-4 align-items-stretch mb-4">
+                <div class="col-lg-12">
+                    <div class="position-relative overflow-hidden rounded-4 border-0 shadow product-period-total-panel">
+                        <div class="position-absolute top-0 start-0 w-100 h-100 product-period-total-panel__bg" aria-hidden="true"></div>
+                        <div class="position-absolute top-0 end-0 text-danger product-period-total-panel__deco" aria-hidden="true">
+                            <i class="fa fa-cubes"></i>
+                        </div>
+                        <div class="card-body position-relative px-4 py-4 py-md-5">
+                            <div class="row align-items-center justify-content-center g-4">
+                                <div class="col-auto text-center text-md-start">
+                                    <span class="d-inline-flex align-items-center gap-2 rounded-pill bg-white bg-opacity-75 px-3 py-1 small fw-semibold text-danger mb-2 shadow-sm">
+                                        <i class="fa fa-line-chart" aria-hidden="true"></i>
+                                        {{ 'Live product total'|trans }}
+                                    </span>
+                                    <p class="text-muted small mb-0 study-form-impact-label">{{ 'Footprint from selected product'|trans }}</p>
+                                </div>
+                                <div class="col-12 col-md-auto text-center">
+                                    <div class="d-inline-block rounded-4 bg-white bg-opacity-90 shadow-sm px-4 py-3 px-md-5 py-md-4 border border-white border-opacity-50">
+                                        <p class="text-uppercase text-muted mb-1 small fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.12em;">{{ 'Total impact'|trans }}</p>
+                                        <p class="mb-0 lh-sm">
+                                            <span class="display-6 fw-bold text-dark" data-product-total-impact style="font-variant-numeric: tabular-nums;">0</span>
+                                            <span class="d-block d-sm-inline text-muted fw-normal fs-6 mt-1 mt-sm-0 ms-sm-2">(kgCO<sub>2</sub>eq)</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mx-auto mt-4" style="max-width: 420px;">
+                                <div class="progress rounded-pill overflow-hidden bg-white bg-opacity-50 border border-white border-opacity-40" style="height: 12px;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated rounded-pill" role="progressbar" data-product-progress style="width: 0%; background-color: #dc3545;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <p class="small text-center text-muted mb-0 mt-3 opacity-90">
+                                <i class="fa fa-info-circle me-1 opacity-75" aria-hidden="true"></i>
+                                {{ 'Values save automatically after you stop typing.'|trans }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <style>
+                    .product-period-total-panel {
+                        box-shadow: 0 0.6rem 1.6rem rgba(185, 28, 28, 0.15), 0 0.25rem 0.5rem rgba(51, 65, 85, 0.07) !important;
+                    }
+                    .product-period-total-panel__bg {
+                        background: linear-gradient(130deg, #fff1f2 0%, #ffe4e6 20%, #ffedd5 56%, #fff7ed 100%);
+                        opacity: 1;
+                    }
+                    .product-period-total-panel__deco {
+                        font-size: clamp(4rem, 12vw, 7rem);
+                        line-height: 1;
+                        opacity: 0.08;
+                        transform: translate(10%, -10%) rotate(-8deg);
+                        pointer-events: none;
+                    }
+                </style>
+
+                <div class="col-lg-12">
+                    <div class="list-group list-group-flush border rounded-3 overflow-hidden">
+                        {% for m in productMaterials %}
+                            <div class="list-group-item border-0 border-bottom px-3 py-3{% if loop.last %} border-bottom-0{% endif %}" data-product-material-row="{{ m.id }}">
+                                <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-3 gap-lg-4">
+                                    <div class="flex-grow-1 min-w-0 pe-lg-1">
+                                        <div class="form-check mb-0 d-flex align-items-center gap-2">
+                                            <input
+                                                class="form-check-input flex-shrink-0 mt-1"
+                                                type="checkbox"
+                                                id="{{ instanceId }}-use-{{ m.id }}"
+                                                data-product-use="{{ m.id }}"
+                                                autocomplete="off"
+                                            >
+                                            {% if m.photo %}
+                                                <label for="{{ instanceId }}-use-{{ m.id }}" style="cursor: pointer; display: inline-block;">
+                                                    <img style="max-width: 135px" src="{{ asset('uploads/materials/'~ m.photo) }}" alt="{{ m.name }}">
+                                                </label>
+                                            {% endif %}
+
+                                            <label class="form-check-label fw-semibold text-body lh-sm mb-0 text-break" for="{{ instanceId }}-use-{{ m.id }}">{{ m.name }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-lg-auto">
+                                        <label class="form-label small text-muted mb-0 text-nowrap" for="{{ instanceId }}-qty-{{ m.id }}">{{ 'Quantity'|trans }}</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="1"
+                                            class="form-control form-control-sm text-center"
+                                            id="{{ instanceId }}-qty-{{ m.id }}"
+                                            data-product-qty="{{ m.id }}"
+                                            style="width: 5.5rem; max-width: 100%;"
+                                            disabled
+                                            autocomplete="off"
+                                        >
+                                    </div>
+                                    <div class="rounded-3 bg-light border px-3 py-2 text-center text-lg-end flex-shrink-0 align-self-stretch align-self-lg-center" style="min-width: min(100%, 11rem);">
+                                        <span class="text-muted study-form-impact-label mb-1 d-block" style="font-size: 0.65rem; letter-spacing: 0.05em; text-transform: uppercase;">{{ 'Impact'|trans }}</span>
+                                        <div class="lh-sm">
+                                            <span class="fw-semibold text-danger fs-5" data-product-line-impact="{{ m.id }}">0.00</span>
+                                            <span class="text-muted small"> (kgCO<sub>2</sub>eq)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="alert alert-danger py-2 mt-3 mb-0 d-none rounded-3" data-product-error role="alert"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var root = document.querySelector('[data-study-product-period-form][data-instance-id="{{ instanceId }}"]');
+    if (!root) return;
+
+    var AUTOSAVE_MS = 450;
+    var defaultQty = parseFloat(root.dataset.defaultQty || '1');
+    if (isNaN(defaultQty) || defaultQty <= 0) defaultQty = 1;
+
+    function num(el, def) {
+        if (!el) return def;
+        var v = parseFloat(el.value);
+        return isNaN(v) || v < 0 ? def : v;
+    }
+
+    function updateProgress(impactKg) {
+        var bar = root.querySelector('[data-product-progress]');
+        if (!bar) return;
+        var v = parseFloat(impactKg);
+        if (isNaN(v) || v < 0) v = 0;
+        var w = Math.min(100, v);
+        bar.style.width = w + '%';
+        bar.setAttribute('aria-valuenow', String(w));
+        // 0..100 maps from green (120) to red (0).
+        var hue = Math.max(0, 120 - ((w / 100) * 120));
+        bar.style.backgroundColor = 'hsl(' + hue + ', 85%, 45%)';
+    }
+
+    function setLineImpactsZero() {
+        root.querySelectorAll('[data-product-line-impact]').forEach(function (el) {
+            el.textContent = '0.00';
+        });
+    }
+
+    function buildRows() {
+        var rows = [];
+        root.querySelectorAll('[data-product-material-row]').forEach(function (rowEl) {
+            var id = rowEl.getAttribute('data-product-material-row');
+            var cb = rowEl.querySelector('[data-product-use="' + id + '"]');
+            var q = rowEl.querySelector('[data-product-qty="' + id + '"]');
+            if (!cb || !q) return;
+            rows.push({
+                materialId: parseInt(id, 10),
+                checked: !!cb.checked,
+                quantity: num(q, 0)
+            });
+        });
+        return rows;
+    }
+
+    function fillFromInitial() {
+        var raw = root.dataset.initialData || '{}';
+        var data = {};
+        try { data = JSON.parse(raw); } catch (e) { data = {}; }
+        if (!data || typeof data !== 'object') return;
+
+        var byId = {};
+        if (Array.isArray(data.items)) {
+            data.items.forEach(function (it) {
+                if (!it || typeof it !== 'object') return;
+                var mid = parseInt(it.materialId, 10);
+                if (isNaN(mid)) return;
+                byId[mid] = parseFloat(it.quantity);
+            });
+        }
+
+        root.querySelectorAll('[data-product-material-row]').forEach(function (rowEl) {
+            var id = rowEl.getAttribute('data-product-material-row');
+            var cb = rowEl.querySelector('[data-product-use="' + id + '"]');
+            var q = rowEl.querySelector('[data-product-qty="' + id + '"]');
+            if (!cb || !q) return;
+            var mid = parseInt(id, 10);
+            if (Object.prototype.hasOwnProperty.call(byId, mid)) {
+                cb.checked = true;
+                q.disabled = false;
+                var n = byId[mid];
+                q.value = isNaN(n) ? String(defaultQty) : String(n);
+            } else {
+                cb.checked = false;
+                q.disabled = true;
+                q.value = String(defaultQty);
+            }
+        });
+
+        if (data.impactKg != null) {
+            var ig = parseFloat(data.impactKg);
+            if (!isNaN(ig)) {
+                var tot = root.querySelector('[data-product-total-impact]');
+                if (tot) tot.textContent = ig.toFixed(2);
+                updateProgress(ig);
+            }
+        }
+    }
+
+    function setStatus(mode, errorMessage) {
+        var st = root.querySelector('[data-product-autosave-status]');
+        if (!st) return;
+        st.classList.remove('text-success', 'text-danger', 'text-muted');
+        if (mode === 'saving') {
+            st.textContent = root.dataset.transSaving || 'Saving...';
+            st.classList.add('text-muted');
+        } else if (mode === 'saved') {
+            st.textContent = root.dataset.transSaved || 'Saved';
+            st.classList.add('text-success');
+        } else if (mode === 'error') {
+            st.textContent = errorMessage || 'Error';
+            st.classList.add('text-danger');
+        } else {
+            st.textContent = root.dataset.transSyncHint || '';
+            st.classList.add('text-muted');
+        }
+    }
+
+    function applyServerPayload(json) {
+        if (!json || !json.payload || json.payload.form !== 'product_period') return;
+        var p = json.payload;
+        var impact = p.impactKg != null ? parseFloat(p.impactKg) : (typeof json.totalEmissions === 'number' ? json.totalEmissions : null);
+        var tot = root.querySelector('[data-product-total-impact]');
+        if (tot && impact != null && !isNaN(impact)) {
+            tot.textContent = impact.toFixed(2);
+        }
+        if (impact != null && !isNaN(impact)) {
+            updateProgress(impact);
+        }
+        setLineImpactsZero();
+        var lines = p.lines;
+        if (Array.isArray(lines)) {
+            lines.forEach(function (line) {
+                if (!line || line.materialId == null) return;
+                var el = root.querySelector('[data-product-line-impact="' + line.materialId + '"]');
+                if (el && line.impactKg != null) {
+                    var x = parseFloat(line.impactKg);
+                    el.textContent = isNaN(x) ? '0.00' : x.toFixed(2);
+                }
+            });
+        }
+    }
+
+    var saveTimer = null;
+    function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(performSave, AUTOSAVE_MS);
+    }
+
+    function performSave() {
+        if (root.querySelector('[data-product-no-materials]')) return;
+        var err = root.querySelector('[data-product-error]');
+        if (err) err.classList.add('d-none');
+        setStatus('saving');
+        fetch(root.dataset.submitUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+                _token: root.dataset.csrf,
+                formCode: root.dataset.formCode,
+                studyId: parseInt(root.dataset.studyId, 10),
+                serviceQuestionId: parseInt(root.dataset.serviceQuestionId, 10),
+                rows: buildRows()
+            })
+        }).then(function (r) {
+            return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
+        }).then(function (result) {
+            if (result.ok && result.json && result.json.ok) {
+                applyServerPayload(result.json);
+                setStatus('saved');
+                clearTimeout(root._productSavedTimer);
+                root._productSavedTimer = setTimeout(function () { setStatus('hint'); }, 2000);
+                return;
+            }
+            var msg = (result.json && result.json.error) ? result.json.error : ('HTTP ' + result.status);
+            if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+            setStatus('error', msg);
+        }).catch(function (e) {
+            var msg = String((e && e.message) || 'Network error');
+            if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+            setStatus('error', msg);
+        });
+    }
+
+    function onToggleUse(mid) {
+        var row = root.querySelector('[data-product-material-row="' + mid + '"]');
+        if (!row) return;
+        var cb = row.querySelector('[data-product-use="' + mid + '"]');
+        var q = row.querySelector('[data-product-qty="' + mid + '"]');
+        if (!cb || !q) return;
+        if (cb.checked) {
+            q.disabled = false;
+            var cur = parseFloat(q.value);
+            if (!q.value || q.value === '' || isNaN(cur) || cur <= 0) {
+                q.value = String(defaultQty);
+            }
+        } else {
+            q.disabled = true;
+            q.value = String(defaultQty);
+        }
+        scheduleSave();
+    }
+
+    if (root.dataset.studyFormReadonly === '1') {
+        fillFromInitial();
+        var roPr = root.dataset.readonlySaveResponse;
+        if (roPr) {
+            try {
+                applyServerPayload(JSON.parse(roPr));
+            } catch (ePr) {}
+        }
+        root.querySelectorAll('input').forEach(function (el) { el.disabled = true; });
+        var stRo = root.querySelector('[data-product-autosave-status]');
+        if (stRo) stRo.classList.add('d-none');
+        return;
+    }
+
+    if (root.querySelector('[data-product-no-materials]')) {
+        return;
+    }
+
+    fillFromInitial();
+    setStatus('hint');
+    scheduleSave();
+
+    root.querySelectorAll('[data-product-use]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            var id = cb.getAttribute('data-product-use');
+            if (id) onToggleUse(id);
+        });
+    });
+    root.querySelectorAll('[data-product-qty]').forEach(function (inp) {
+        inp.addEventListener('input', scheduleSave);
+        inp.addEventListener('keyup', scheduleSave);
+        inp.addEventListener('change', scheduleSave);
+    });
+})();
+</script>

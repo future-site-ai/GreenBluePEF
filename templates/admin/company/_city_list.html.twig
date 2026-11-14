@@ -1,0 +1,13 @@
+{% set selected_id = 0 %}
+{% if company is defined %}
+    {% if company.city %}
+        {% set selected_id = company.city.id  %}
+    {% endif %}
+{% endif %}
+<label for="city-select" class="form-label">{{ "Select City or a close one" }}</label>
+<select name="city" id="city-select" class="select2  form-control" required>
+    <option value="0">{{ "Select a City" }}</option>
+    {% for city in cities %}
+        <option {% if selected_id == city.id %} selected {% endif %} value="{{ city.id }}">{{ city.city }}</option>
+    {% endfor %}
+</select>

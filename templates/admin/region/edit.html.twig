@@ -1,0 +1,50 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ "Edit Region"|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/dist/leaflet.css') }}">
+    <style>
+        #region-cities-ajax-wrapper .select2-container { width: 100% !important; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: 'Region'|trans, title: 'Edit Region'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_region_index') }}">
+                                <i class="fa fa-arrow-left mx-2"></i>
+                                {{ "Cancel"|trans }}
+                            </a>
+                        </div>
+                        <div class="p-2 bd-highlight">
+                            {{ include('admin/region/_delete_form.html.twig') }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xl-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    {{ include('admin/region/_form.html.twig', {'button_label': 'Update'}) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('vendor/leaflet/dist/leaflet.js') }}"></script>
+    {{ include('admin/region/_script.html.twig') }}
+{% endblock %}

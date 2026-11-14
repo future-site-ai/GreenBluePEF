@@ -1,0 +1,97 @@
+/*
+ * GreenBluePEF styles on top of Tabler (MIT).
+ * Brand colours from the logo, plus small helpers kept so existing page markup works without the old theme.
+ */
+:root {
+    --gbp-green: #32a200;
+    --gbp-green-light: #a4c400;
+    --gbp-blue: #0d4a82;
+    --gbp-blue-light: #1377ab;
+    --tblr-primary: #0d4a82;
+    --tblr-primary-rgb: 13, 74, 130;
+    --tblr-success: #32a200;
+    --tblr-success-rgb: 50, 162, 0;
+}
+
+.navbar-vertical[data-bs-theme="dark"] { background: var(--gbp-blue); }
+.navbar-brand img { object-fit: contain; }
+.btn-primary { --tblr-btn-bg: var(--gbp-blue); --tblr-btn-border-color: var(--gbp-blue); --tblr-btn-hover-bg: var(--gbp-blue-light); }
+.btn-success { --tblr-btn-bg: var(--gbp-green); --tblr-btn-border-color: var(--gbp-green); }
+
+/* Font sizes used by the page templates */
+.font-size-10 { font-size: 10px !important; }
+.font-size-11 { font-size: 11px !important; }
+.font-size-12 { font-size: 12px !important; }
+.font-size-13 { font-size: 13px !important; }
+.font-size-14 { font-size: 14px !important; }
+.font-size-15 { font-size: 15px !important; }
+.font-size-16 { font-size: 16px !important; }
+.font-size-17 { font-size: 17px !important; }
+.font-size-18 { font-size: 18px !important; }
+.font-size-20 { font-size: 20px !important; }
+.font-size-22 { font-size: 22px !important; }
+.font-size-24 { font-size: 24px !important; }
+.fw-medium { font-weight: 500; }
+
+/* Widths */
+.w-xs { min-width: 80px; }
+.w-sm { min-width: 95px; }
+.w-md { min-width: 110px; }
+.w-lg { min-width: 140px; }
+
+/* Avatars (Tabler's .avatar is a different component, so these are scoped by size class) */
+.avatar-xs { height: 2rem; width: 2rem; }
+.avatar-sm { height: 3rem; width: 3rem; }
+.avatar-md { height: 4.5rem; width: 4.5rem; }
+.avatar-lg { height: 6rem; width: 6rem; }
+.avatar-title {
+    align-items: center; background-color: var(--gbp-blue); color: #fff;
+    display: flex; font-weight: 500; height: 100%; justify-content: center; width: 100%;
+}
+.mini-stats-wid .mini-stat-icon { overflow: hidden; position: relative; }
+.profile-user-wid { margin-top: -26px; }
+
+/* Cards and headings */
+.card-title { font-size: 15px; font-weight: 600; margin-bottom: .5rem; }
+.card-title-desc { color: var(--tblr-secondary); margin-bottom: 1.5rem; }
+.page-title-box { padding-bottom: 1rem; }
+.page-title-box .breadcrumb { background: transparent; }
+.table-nowrap td, .table-nowrap th { white-space: nowrap; }
+
+/* Soft badges and backgrounds */
+.badge-soft-primary, .bg-soft-primary { background-color: rgba(13, 74, 130, .12) !important; color: var(--gbp-blue) !important; }
+.badge-soft-success, .bg-soft-success { background-color: rgba(50, 162, 0, .14) !important; color: #267a00 !important; }
+.badge-soft-warning, .bg-soft-warning { background-color: rgba(241, 180, 76, .18) !important; color: #a86b00 !important; }
+.badge-soft-danger, .bg-soft-danger { background-color: rgba(214, 57, 57, .14) !important; color: #b42318 !important; }
+.badge-soft-info, .bg-soft-info { background-color: rgba(19, 119, 171, .14) !important; color: var(--gbp-blue-light) !important; }
+.badge-soft-secondary, .bg-soft-secondary { background-color: rgba(98, 105, 118, .14) !important; color: #49505a !important; }
+
+/* Equipment cards: icon instead of a photo */
+.gbp-card-icon {
+    align-items: center; background: linear-gradient(135deg, var(--gbp-blue), var(--gbp-blue-light));
+    border-radius: .5rem; color: #fff; display: flex; font-size: 2.5rem; height: 96px; justify-content: center;
+}
+.gbp-cover {
+    background: linear-gradient(135deg, var(--gbp-blue) 0%, var(--gbp-blue-light) 55%, var(--gbp-green) 100%);
+    min-height: 120px;
+}
+
+/* Auth pages */
+.page-center { min-height: 100vh; }
+.auth-logo img { max-height: 64px; }
+
+/* Logos: fixed heights (Tabler's reboot sets img { height: auto }) */
+.logo-h-40 { height: 40px !important; width: auto !important; }
+.logo-h-48 { height: 48px !important; width: auto !important; }
+.logo-h-56 { height: 56px !important; width: auto !important; }
+.footer img { height: 44px !important; width: auto !important; }
+
+/* Landing page */
+.gbp-hero { padding: 5rem 0; }
+.gbp-section { padding: 4rem 0; }
+.gbp-hero h1, .gbp-hero p { color: #fff; }
+.footer img { height: 56px !important; }
+
+/* Tabler makes .card-header a flex row; the study forms put full rows in it */
+.card-header { flex-wrap: wrap; }
+.card-header > .row, .card-header > .d-flex, .card-header > div:not(.card-actions) { width: 100%; }

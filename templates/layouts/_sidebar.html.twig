@@ -1,0 +1,85 @@
+{% set loc = app.request.locale %}
+{% set route = app.request.attributes.get('_route')|default('') %}
+{% macro item(route_name, label, icon, current) %}
+    <li class="nav-item{{ current starts with route_name|split('_index')[0] ? ' active' : '' }}">
+        <a class="nav-link" href="{{ path(route_name, {'_locale': app.request.locale}) }}">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="{{ icon }}"></i></span>
+            <span class="nav-link-title">{{ label|trans }}</span>
+        </a>
+    </li>
+{% endmacro %}
+{% macro group(id, label, icon, links, current) %}
+    {% set open = false %}
+    {% for l in links %}{% if current starts with l[0]|split('_index')[0] %}{% set open = true %}{% endif %}{% endfor %}
+    <li class="nav-item dropdown{{ open ? ' active' : '' }}">
+        <a class="nav-link dropdown-toggle{{ open ? ' show' : '' }}" href="#nav-{{ id }}" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-expanded="{{ open ? 'true' : 'false' }}">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="{{ icon }}"></i></span>
+            <span class="nav-link-title">{{ label|trans }}</span>
+        </a>
+        <div class="dropdown-menu{{ open ? ' show' : '' }}">
+            {% for l in links %}
+                <a class="dropdown-item{{ current starts with l[0]|split('_index')[0] ? ' active' : '' }}" href="{{ path(l[0], {'_locale': app.request.locale}) }}">{{ l[1]|trans }}</a>
+            {% endfor %}
+        </div>
+    </li>
+{% endmacro %}
+<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+    <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="{{ 'Toggle navigation'|trans }}">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a href="{{ path('home', {'_locale': loc}) }}" class="navbar-brand navbar-brand-autodark py-2">
+            <img src="{{ asset('images/logo.png') }}" alt="{{ app_name }}" class="logo-h-40 me-2">
+            <span class="text-white">{{ app_name }}</span>
+        </a>
+        <div class="collapse navbar-collapse" id="sidebar-menu">
+            <ul class="navbar-nav pt-lg-3">
+                {% if is_granted('ROLE_ADMIN') %}
+                    {{ _self.item('admin_dashboard', 'Dashboard', 'bx bx-home-circle', route) }}
+                    {{ _self.item('app_company_index', 'Companies', 'bx bx-buildings', route) }}
+                    {{ _self.item('app_user_index', 'Users', 'bx bx-user', route) }}
+                    {{ _self.item('app_category_index', 'Categories', 'bx bx-category', route) }}
+                    {{ _self.group('reference', 'Reference data', 'bx bx-data', [
+                        ['app_impact_category_index', 'Impact categories'],
+                        ['app_material_category_index', 'Material categories'],
+                        ['app_material_index', 'Materials'],
+                        ['app_dataset_index', 'Datasets'],
+                        ['app_region_index', 'Regions'],
+                    ], route) }}
+                    {{ _self.group('setup', 'Study setup', 'bx bx-cog', [
+                        ['app_study_status_index', 'Study statuses'],
+                        ['app_study_type_index', 'Study types'],
+                        ['app_service_type_index', 'Service types'],
+                        ['app_service_index', 'Services'],
+                    ], route) }}
+                    {{ _self.group('forms', 'Forms', 'bx bx-list-check', [
+                        ['app_form_index', 'Forms'],
+                        ['app_question_index', 'Questions'],
+                        ['app_service_question_index', 'Service questions'],
+                    ], route) }}
+                    {{ _self.group('studies', 'Studies & results', 'bx bx-bar-chart-alt-2', [
+                        ['app_study_index', 'Studies'],
+                        ['app_form_submission_index', 'Form submissions'],
+                        ['app_form_submission_answer_index', 'Form submission answers'],
+                        ['app_study_result_index', 'Study results'],
+                    ], route) }}
+                    {{ _self.group('factors', 'Emission factors', 'bx bx-leaf', [
+                        ['app_emission_factor_index', 'Emission factors'],
+                        ['app_emission_factor_value_index', 'Emission factor values'],
+                    ], route) }}
+                {% elseif is_granted('ROLE_USER') %}
+                    {{ _self.item('user_dashboard', 'Dashboard', 'bx bx-home-circle', route) }}
+                    {{ _self.item('user_study', 'Studies', 'bx bx-clipboard', route) }}
+                    {{ _self.item('user_study_results_timeline', 'Study results timeline', 'bx bx-line-chart', route) }}
+                    {{ _self.item('app_profile', 'Profile', 'bx bx-user-circle', route) }}
+                {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_logout', {'_locale': loc}) }}">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="bx bx-log-out"></i></span>
+                        <span class="nav-link-title">{{ 'Logout'|trans }}</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</aside>

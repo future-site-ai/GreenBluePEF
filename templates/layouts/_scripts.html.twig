@@ -1,0 +1,18 @@
+<script src="{{ asset('vendor/jquery/dist/jquery.min.js') }}"></script>
+<script src="{{ asset('vendor/tabler/dist/js/tabler.min.js') }}"></script>
+<script src="{{ asset('vendor/select2/dist/js/select2.min.js') }}"></script>
+<script src="{{ asset('vendor/sweetalert2/dist/sweetalert2.all.min.js') }}"></script>
+<script src="{{ asset('vendor/datatables/js/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/datatables-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+<script>
+    // Tabler bundles Bootstrap 5; expose it like bootstrap.bundle does for page scripts.
+    window.bootstrap = window.bootstrap || window.tabler?.bootstrap;
+    $(function () {
+        $('.select2').select2({ theme: 'bootstrap-5', width: '100%' });
+        $('#datatable, #datatable-buttons, table.js-datatable').each(function () {
+            if (!$.fn.dataTable.isDataTable(this)) {
+                $(this).DataTable({ pageLength: 25, order: [] });
+            }
+        });
+    });
+</script>

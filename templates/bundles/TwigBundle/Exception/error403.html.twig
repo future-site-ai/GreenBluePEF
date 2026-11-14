@@ -1,0 +1,16 @@
+{% extends 'layouts/layouts-without-nav.html.twig' %}
+{% block title %}{{ 'Access denied'|trans }}{% endblock %}
+{% block content %}
+<div class="page page-center">
+    <div class="container-tight py-4">
+        <div class="empty">
+            <div class="empty-header">403</div>
+            <p class="empty-title">{{ 'Access denied'|trans }}</p>
+            <p class="empty-subtitle text-secondary">{{ 'You do not have permission to open this page.'|trans }}</p>
+            <div class="empty-action">
+                <a href="{{ path('home_page') }}" class="btn btn-primary"><i class="bx bx-arrow-back me-1"></i>{{ 'Back to home'|trans }}</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

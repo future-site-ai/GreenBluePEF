@@ -1,0 +1,52 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ "Edit Form"|trans }}{% endblock %}
+
+
+{% block stylesheets %}
+
+
+{% endblock %}
+
+
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: 'Form'|trans, title: 'Edit Form'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_form_index') }}">
+                                <i class="fa fa-arrow-left mx-2"></i>
+                                {{ "Cancel"|trans }}
+                            </a>
+                        </div>
+                        <div class="p-2 bd-highlight">
+                            {{ include('admin/form_entity/_delete_form.html.twig') }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xl-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    {{ include('admin/form_entity/_form.html.twig', {'button_label': 'Update'}) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+
+{% block javascripts %}
+
+
+
+{% endblock %}
+

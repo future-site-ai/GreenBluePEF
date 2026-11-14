@@ -1,0 +1,258 @@
+{% set readOnly = readOnly ?? false %}
+<div
+    class="study-boat-trips card shadow-sm border-0 mb-4"
+    data-study-boat-trips-form
+    data-study-form-readonly="{{ readOnly ? '1' : '0' }}"
+    data-instance-id="{{ instanceId }}"
+    data-study-id="{{ studyId }}"
+    data-form-code="{{ formCode }}"
+    data-service-question-id="{{ serviceQuestionId }}"
+    data-csrf="{{ csrf_token('study_process_form') }}"
+    data-submit-url="{{ path('user_study_form_submit', {id: studyId, _locale: app.request.locale}) }}"
+    data-trans-saving="{{ 'Saving…'|trans }}"
+    data-trans-saved="{{ 'All changes saved'|trans }}"
+    data-trans-sync-hint="{{ 'Changes sync automatically'|trans }}"
+    data-initial-data="{{ initialData|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') }}"
+>
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="mb-0 fw-semibold">{{ 'Boat trips (fuel use)'|trans }}</h5>
+        <span class="text-muted study-form-autosave-status" data-boat-trips-autosave-status aria-live="polite"></span>
+    </div>
+    <div class="card-body px-4 py-3">
+        <p class="text-muted mb-4 study-form-intro">
+            {{ 'Enter the amount of fuel per round trip and the number trips for each fuel type.'|trans }}
+        </p>
+
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-6 col-lg-4  visually-hidden">
+                <label for="{{ instanceId }}-days" class="form-label fw-semibold">{{ 'Number of working days'|trans }}</label>
+                <input type="number" min="0" step="1" value="1" class="form-control form-control-lg text-center" id="{{ instanceId }}-days" data-boat-days>
+            </div>
+        </div>
+
+        {% set fuels = [
+            { key: 'diesel', icon: 'fas fa-gas-pump', color: 'danger', qty_label: 'Diesel amount per round trip (liters/trip)'|trans, trips_label: 'Number of Round trips'|trans },
+            { key: 'gasoline', icon: 'fas fa-gas-pump', color: 'warning', qty_label: 'Gasoline amount per round trip (liters/trip)'|trans, trips_label: 'Number of Round trips'|trans },
+            { key: 'biodiesel', icon: 'fas fa-seedling', color: 'success', qty_label: 'Biodiesel amount per round trip (liters/trip)'|trans, trips_label: 'Number of Round trips'|trans },
+            { key: 'lpg', icon: 'fas fa-burn', color: 'primary', qty_label: 'LPG amount per round trip (liters/trip)'|trans, trips_label: 'Number of Round trips'|trans },
+        ] %}
+
+        {% for f in fuels %}
+            <div class="row align-items-center g-3 py-4 {% if not loop.last %}border-bottom{% endif %}" data-boat-fuel-row="{{ f.key }}">
+                <div class="col-md-2 text-center">
+                    <div class="gbp-card-icon bg-{{ f.color }}" style="max-width: 120px; margin: 0 auto;"><i class="{{ f.icon }}"></i></div>
+                </div>
+                <div class="col-md-4 col-lg-4">
+                    <label class="form-label" for="{{ instanceId }}-{{ f.key }}-qty">{{ f.qty_label }}</label>
+                    <input type="number" min="0" step="1" placeholder="0" class="form-control" id="{{ instanceId }}-{{ f.key }}-qty" data-boat-qty="{{ f.key }}">
+                </div>
+                <div class="col-md-4 col-lg-4">
+                    <label class="form-label" for="{{ instanceId }}-{{ f.key }}-trips">{{ f.trips_label }}</label>
+                    <input type="number" min="0" step="1" placeholder="0" class="form-control" id="{{ instanceId }}-{{ f.key }}-trips" data-boat-trips="{{ f.key }}">
+                </div>
+                <div class="col-md-12 col-lg-2 text-center text-md-start">
+                    <span class="text-muted d-block study-form-impact-label">{{ 'Impact'|trans }}</span>
+                    <span class="fs-5 fw-semibold text-{{ f.color }}" data-boat-impact="{{ f.key }}">0.00</span>
+                    <span class="text-muted study-form-impact-unit">(kgCO<sub>2</sub>eq)</span>
+                </div>
+            </div>
+        {% endfor %}
+
+        <div class="text-center mt-4 pt-3 border-top">
+            <p class="text-muted mb-1 study-form-impact-label">{{ 'Total impact'|trans }}</p>
+            <p class="mb-0 fs-3 fw-bold text-primary">
+                <span data-boat-total-impact>0.00</span>
+                <span class="fs-6 fw-normal text-body">(kgCO<sub>2</sub>eq)</span>
+            </p>
+        </div>
+
+        <div class="alert alert-danger py-2 mt-3 mb-0 d-none rounded-3" data-boat-trips-error role="alert"></div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var root = document.querySelector('[data-study-boat-trips-form][data-instance-id="{{ instanceId }}"]');
+        if (!root) return;
+
+        var AUTOSAVE_MS = 500;
+        var KEYS = ['diesel', 'gasoline', 'biodiesel', 'lpg'];
+
+        var daysInput = root.querySelector('[data-boat-days]');
+
+        function num(el, def) {
+            if (!el) return def;
+            var v = parseFloat(el.value);
+            return isNaN(v) || v < 0 ? def : v;
+        }
+
+        function getDays() {
+            return num(daysInput, 0);
+        }
+
+        function applyServerPayload(json) {
+            if (!json || !json.payload || json.payload.form !== 'boat_trips') return;
+            var p = json.payload;
+            var map = { diesel: p.dieselKg, gasoline: p.gasolineKg, biodiesel: p.biodieselKg, lpg: p.lpgKg };
+            KEYS.forEach(function (key) {
+                var el = root.querySelector('[data-boat-impact="' + key + '"]');
+                if (el && map[key] != null) {
+                    var x = parseFloat(map[key]);
+                    el.textContent = isNaN(x) ? '0.00' : x.toFixed(2);
+                }
+            });
+            var totalEl = root.querySelector('[data-boat-total-impact]');
+            if (totalEl && p.totalImpactKg != null) {
+                var t = parseFloat(p.totalImpactKg);
+                totalEl.textContent = isNaN(t) ? '0.00' : t.toFixed(2);
+            }
+        }
+
+        function buildRows() {
+            var d = getDays();
+            return [{
+                workingDays: d,
+                dieselQtyPerTrip: num(root.querySelector('[data-boat-qty="diesel"]'), 0),
+                dieselTripsPerDay: num(root.querySelector('[data-boat-trips="diesel"]'), 0),
+                gasolineQtyPerTrip: num(root.querySelector('[data-boat-qty="gasoline"]'), 0),
+                gasolineTripsPerDay: num(root.querySelector('[data-boat-trips="gasoline"]'), 0),
+                biodieselQtyPerTrip: num(root.querySelector('[data-boat-qty="biodiesel"]'), 0),
+                biodieselTripsPerDay: num(root.querySelector('[data-boat-trips="biodiesel"]'), 0),
+                lpgQtyPerTrip: num(root.querySelector('[data-boat-qty="lpg"]'), 0),
+                lpgTripsPerDay: num(root.querySelector('[data-boat-trips="lpg"]'), 0)
+            }];
+        }
+
+        function fillFromInitial() {
+            var raw = root.dataset.initialData || '{}';
+            var data = {};
+            try { data = JSON.parse(raw); } catch (e) { data = {}; }
+            if (!data || typeof data !== 'object') return;
+
+            function setNum(sel, val) {
+                var el = root.querySelector(sel);
+                if (!el || val == null || val === '') return;
+                var n = parseFloat(val);
+                if (!isNaN(n)) el.value = String(n);
+            }
+
+            setNum('[data-boat-days]', data.workingDays);
+            setNum('[data-boat-qty="diesel"]', data.dieselQtyPerTrip);
+            setNum('[data-boat-trips="diesel"]', data.dieselTripsPerDay);
+            setNum('[data-boat-qty="gasoline"]', data.gasolineQtyPerTrip);
+            setNum('[data-boat-trips="gasoline"]', data.gasolineTripsPerDay);
+            setNum('[data-boat-qty="biodiesel"]', data.biodieselQtyPerTrip);
+            setNum('[data-boat-trips="biodiesel"]', data.biodieselTripsPerDay);
+            setNum('[data-boat-qty="lpg"]', data.lpgQtyPerTrip);
+            setNum('[data-boat-trips="lpg"]', data.lpgTripsPerDay);
+        }
+
+        function setStatus(mode, errorMessage) {
+            var st = root.querySelector('[data-boat-trips-autosave-status]');
+            if (!st) return;
+            st.classList.remove('text-success', 'text-danger', 'text-muted');
+            if (mode === 'saving') {
+                st.textContent = root.dataset.transSaving || 'Saving...';
+                st.classList.add('text-muted');
+            } else if (mode === 'saved') {
+                st.textContent = root.dataset.transSaved || 'Saved';
+                st.classList.add('text-success');
+            } else if (mode === 'error') {
+                st.textContent = errorMessage || 'Error';
+                st.classList.add('text-danger');
+            } else {
+                st.textContent = root.dataset.transSyncHint || '';
+                st.classList.add('text-muted');
+            }
+        }
+
+        function scheduleSave() {
+            clearTimeout(root._boatTripsSaveTimer);
+            root._boatTripsSaveTimer = setTimeout(performSave, AUTOSAVE_MS);
+        }
+
+        function performSave() {
+            var err = root.querySelector('[data-boat-trips-error]');
+            if (err) err.classList.add('d-none');
+            setStatus('saving');
+            fetch(root.dataset.submitUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({
+                    _token: root.dataset.csrf,
+                    formCode: root.dataset.formCode,
+                    studyId: parseInt(root.dataset.studyId, 10),
+                    serviceQuestionId: parseInt(root.dataset.serviceQuestionId, 10),
+                    rows: buildRows()
+                })
+            }).then(function (r) {
+                return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
+            }).then(function (res) {
+                if (res.ok && res.json) {
+                    applyServerPayload(res.json);
+                    setStatus('saved');
+                    clearTimeout(root._boatTripsSavedHintTimer);
+                    root._boatTripsSavedHintTimer = setTimeout(function () { setStatus('hint'); }, 2000);
+                    return;
+                }
+                var msg = (res.json && res.json.error) ? res.json.error : ('HTTP ' + res.status);
+                if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+                setStatus('error', msg);
+            }).catch(function (e) {
+                var msg = String((e && e.message) || 'Network error');
+                if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+                setStatus('error', msg);
+            });
+        }
+
+        if (root.dataset.studyFormReadonly === '1') {
+            fillFromInitial();
+            var rawRo = root.dataset.initialData || '{}';
+            var dataRo = {};
+            try { dataRo = JSON.parse(rawRo); } catch (e) { dataRo = {}; }
+            var impactFromDb = dataRo && dataRo.impactKg != null ? parseFloat(dataRo.impactKg) : NaN;
+            if (!isNaN(impactFromDb)) {
+                var totalElRo = root.querySelector('[data-boat-total-impact]');
+                if (totalElRo) totalElRo.textContent = impactFromDb.toFixed(2);
+            } else {
+                var d = num(daysInput, 0);
+                var diesel = d * num(root.querySelector('[data-boat-qty="diesel"]'), 0) * num(root.querySelector('[data-boat-trips="diesel"]'), 0) * 3.2;
+                var gasoline = d * num(root.querySelector('[data-boat-qty="gasoline"]'), 0) * num(root.querySelector('[data-boat-trips="gasoline"]'), 0) * 2.8;
+                var biodiesel = d * num(root.querySelector('[data-boat-qty="biodiesel"]'), 0) * num(root.querySelector('[data-boat-trips="biodiesel"]'), 0) * 2.7;
+                var lpg = d * num(root.querySelector('[data-boat-qty="lpg"]'), 0) * num(root.querySelector('[data-boat-trips="lpg"]'), 0) * 2.0;
+                var elD = root.querySelector('[data-boat-impact="diesel"]');
+                if (elD) elD.textContent = diesel.toFixed(2);
+                var elG = root.querySelector('[data-boat-impact="gasoline"]');
+                if (elG) elG.textContent = gasoline.toFixed(2);
+                var elB = root.querySelector('[data-boat-impact="biodiesel"]');
+                if (elB) elB.textContent = biodiesel.toFixed(2);
+                var elL = root.querySelector('[data-boat-impact="lpg"]');
+                if (elL) elL.textContent = lpg.toFixed(2);
+                var totalEl = root.querySelector('[data-boat-total-impact]');
+                if (totalEl) totalEl.textContent = (diesel + gasoline + biodiesel + lpg).toFixed(2);
+            }
+            root.querySelectorAll('input, select, button').forEach(function (el) {
+                el.disabled = true;
+            });
+            var stRo = root.querySelector('[data-boat-trips-autosave-status]');
+            if (stRo) stRo.classList.add('d-none');
+            return;
+        }
+
+        fillFromInitial();
+        setStatus('hint');
+        scheduleSave();
+
+        function bindInput(el) {
+            if (!el) return;
+            el.addEventListener('input', scheduleSave);
+            el.addEventListener('change', scheduleSave);
+        }
+
+        bindInput(daysInput);
+        KEYS.forEach(function (key) {
+            bindInput(root.querySelector('[data-boat-qty="' + key + '"]'));
+            bindInput(root.querySelector('[data-boat-trips="' + key + '"]'));
+        });
+    })();
+</script>

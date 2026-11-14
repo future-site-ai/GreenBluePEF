@@ -1,0 +1,293 @@
+{% set readOnly = readOnly ?? false %}
+<div
+    class="study-diving-waste card shadow-sm border-0 mb-4"
+    data-study-diving-waste-form
+    data-study-form-readonly="{{ readOnly ? '1' : '0' }}"
+    data-instance-id="{{ instanceId }}"
+    data-study-id="{{ studyId }}"
+    data-form-code="{{ formCode }}"
+    data-service-question-id="{{ serviceQuestionId }}"
+    data-csrf="{{ csrf_token('study_process_form') }}"
+    data-submit-url="{{ path('user_study_form_submit', {id: studyId, _locale: app.request.locale}) }}"
+    data-trans-saving="{{ 'Saving…'|trans }}"
+    data-trans-saved="{{ 'All changes saved'|trans }}"
+    data-trans-sync-hint="{{ 'Changes sync automatically'|trans }}"
+    data-initial-data="{{ initialData|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') }}"
+    data-readonly-save-response="{{ (readonlySaveResponse ?? null) ? readonlySaveResponse|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') : '' }}"
+>
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="mb-0 fw-semibold">{{ 'Diving operation waste'|trans }}</h5>
+        <span class="text-muted study-form-autosave-status" data-diving-waste-autosave-status aria-live="polite"></span>
+    </div>
+    <div class="card-body px-4 py-3">
+        {% for category in equipmentCategories %}
+            <div class="row py-3 border-bottom align-items-center g-3">
+                <div class="col-lg-2 col-md-12 d-flex justify-content-center">
+                    <div class="d-flex justify-content-center align-items-center rounded-circle text-white" style="width: 100px; height: 100px; background: #345;">
+                        <h6 class="text-center mb-0 px-2 small">{{ category.label|trans }}</h6>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 mt-lg-0 mt-2">
+                    <label class="form-label" for="{{ instanceId }}-{{ category.id }}-recycling">{{ 'Recycling waste (kg)'|trans }}</label>
+                    <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value="0"
+                        class="form-control"
+                        id="{{ instanceId }}-{{ category.id }}-recycling"
+                        data-dwm-recycling-kg="{{ category.id }}"
+                    >
+                </div>
+                <div class="col-lg-2 col-md-6 mt-lg-0 mt-2">
+                    <label class="form-label" for="{{ instanceId }}-{{ category.id }}-landfill">{{ 'Landfill waste (kg)'|trans }}</label>
+                    <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value="0"
+                        class="form-control"
+                        id="{{ instanceId }}-{{ category.id }}-landfill"
+                        data-dwm-landfill-kg="{{ category.id }}"
+                    >
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border mini-stats-wid h-100">
+                        <div class="card-body py-3">
+                            <div class="d-flex flex-wrap align-items-center">
+                                <div class="me-3">
+                                    <p class="text-muted small mb-1">{{ 'Recycling impact'|trans }}</p>
+                                    <h5 class="mb-0">
+                                        <span data-dwm-recycling-result="{{ category.id }}">0</span>
+                                        (kgCO<sub>2</sub>eq)
+                                    </h5>
+                                </div>
+                                <div class="avatar-sm ms-auto">
+                                    <div class="avatar-title bg-light rounded-circle text-success font-size-20">
+                                        <i class="fa fa-recycle" aria-hidden="true"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border mini-stats-wid h-100">
+                        <div class="card-body py-3">
+                            <div class="d-flex flex-wrap align-items-center">
+                                <div class="me-3">
+                                    <p class="text-muted small mb-1">{{ 'Landfill impact'|trans }}</p>
+                                    <h5 class="mb-0">
+                                        <span data-dwm-landfill-result="{{ category.id }}">0</span>
+                                        (kgCO<sub>2</sub>eq)
+                                    </h5>
+                                </div>
+                                <div class="avatar-sm ms-auto">
+                                    <div class="avatar-title bg-light rounded-circle text-danger font-size-20">
+                                        <i class="fa fa-trash" aria-hidden="true"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+
+        <div class="row mt-4 g-4 text-center">
+            <div class="col-md-4">
+                <h5 class="pb-2">{{ 'Diving operation recycling impact'|trans }}</h5>
+                <div class="text-success h4 mb-0 fw-bold">
+                    <span data-dwm-total-recycling>0</span> (kgCO<sub>2</sub>eq)
+                </div>
+            </div>
+            <div class="col-md-4">
+                <h5 class="pb-2">{{ 'Diving operation landfill impact'|trans }}</h5>
+                <div class="text-danger h4 mb-0 fw-bold">
+                    <span data-dwm-total-landfill>0</span> (kgCO<sub>2</sub>eq)
+                </div>
+            </div>
+            <div class="col-md-4">
+                <h5 class="pb-2">{{ 'Diving operation total impact'|trans }}</h5>
+                <div class="text-primary h4 mb-0 fw-bold">
+                    <span data-dwm-total-grand>0</span> (kgCO<sub>2</sub>eq)
+                </div>
+            </div>
+        </div>
+
+        <p class="mt-4 text-muted study-form-intro mb-0 small">
+            {{ 'Amounts are saved automatically when you change them.'|trans }}
+        </p>
+        <div class="alert alert-danger py-2 mt-3 mb-0 d-none rounded-3" data-diving-waste-error role="alert"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var root = document.querySelector('[data-study-diving-waste-form][data-instance-id="{{ instanceId }}"]');
+    if (!root) return;
+    var AUTOSAVE_MS = 500;
+    var CAT_IDS = {{ equipmentCategories|map(c => c.id)|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }};
+
+    function num(el, def) {
+        if (!el) return def;
+        var v = parseFloat(el.value);
+        return isNaN(v) || v < 0 ? def : v;
+    }
+
+    function buildRows() {
+        var categories = {};
+        CAT_IDS.forEach(function (id) {
+            categories[id] = {
+                recyclingKg: num(root.querySelector('[data-dwm-recycling-kg="' + id + '"]'), 0),
+                landfillKg: num(root.querySelector('[data-dwm-landfill-kg="' + id + '"]'), 0)
+            };
+        });
+        return [{ categories: categories }];
+    }
+
+    function fillFromInitial() {
+        var raw = root.dataset.initialData || '{}';
+        var data = {};
+        try { data = JSON.parse(raw); } catch (e) { data = {}; }
+        var cats = data.categories || {};
+        CAT_IDS.forEach(function (id) {
+            var b = cats[id];
+            var r = root.querySelector('[data-dwm-recycling-kg="' + id + '"]');
+            var l = root.querySelector('[data-dwm-landfill-kg="' + id + '"]');
+            if (r && b && b.recyclingKg != null) r.value = String(b.recyclingKg);
+            if (l && b && b.landfillKg != null) l.value = String(b.landfillKg);
+        });
+
+        if (data.impactKg != null) {
+            var totalEl = root.querySelector('[data-dwm-total-grand]');
+            var impact = parseFloat(data.impactKg);
+            if (totalEl && !isNaN(impact)) {
+                totalEl.textContent = impact.toFixed(2);
+            }
+        }
+    }
+
+    function setStatus(mode, errorMessage) {
+        var st = root.querySelector('[data-diving-waste-autosave-status]');
+        if (!st) return;
+        st.classList.remove('text-success', 'text-danger', 'text-muted');
+        if (mode === 'saving') {
+            st.textContent = root.dataset.transSaving || 'Saving...';
+            st.classList.add('text-muted');
+        } else if (mode === 'saved') {
+            st.textContent = root.dataset.transSaved || 'Saved';
+            st.classList.add('text-success');
+        } else if (mode === 'error') {
+            st.textContent = errorMessage || 'Error';
+            st.classList.add('text-danger');
+        } else {
+            st.textContent = root.dataset.transSyncHint || '';
+            st.classList.add('text-muted');
+        }
+    }
+
+    function applyServerPayload(json) {
+        if (!json || !json.payload || json.payload.form !== 'diving_waste_management') return;
+        var p = json.payload;
+        if (p.recyclingTotalKg != null) {
+            var tr = root.querySelector('[data-dwm-total-recycling]');
+            if (tr) {
+                var rv = parseFloat(p.recyclingTotalKg);
+                tr.textContent = isNaN(rv) ? '0.00' : rv.toFixed(2);
+            }
+        }
+        if (p.landfillTotalKg != null) {
+            var tl = root.querySelector('[data-dwm-total-landfill]');
+            if (tl) {
+                var lv = parseFloat(p.landfillTotalKg);
+                tl.textContent = isNaN(lv) ? '0.00' : lv.toFixed(2);
+            }
+        }
+        if (p.grandTotalKg != null) {
+            var tg = root.querySelector('[data-dwm-total-grand]');
+            if (tg) {
+                var gv = parseFloat(p.grandTotalKg);
+                tg.textContent = isNaN(gv) ? '0.00' : gv.toFixed(2);
+            }
+        }
+        if (p.perCategory && typeof p.perCategory === 'object') {
+            Object.keys(p.perCategory).forEach(function (id) {
+                var pb = p.perCategory[id];
+                if (!pb || typeof pb !== 'object') return;
+                var rEl = root.querySelector('[data-dwm-recycling-result="' + id + '"]');
+                var lEl = root.querySelector('[data-dwm-landfill-result="' + id + '"]');
+                if (rEl && pb.recyclingImpactKg != null) {
+                    var rImpact = parseFloat(pb.recyclingImpactKg);
+                    rEl.textContent = isNaN(rImpact) ? '0.00' : rImpact.toFixed(2);
+                }
+                if (lEl && pb.landfillImpactKg != null) {
+                    var lImpact = parseFloat(pb.landfillImpactKg);
+                    lEl.textContent = isNaN(lImpact) ? '0.00' : lImpact.toFixed(2);
+                }
+            });
+        }
+    }
+
+    function scheduleSave() {
+        clearTimeout(root._dwSaveTimer);
+        root._dwSaveTimer = setTimeout(performSave, AUTOSAVE_MS);
+    }
+
+    function performSave() {
+        var err = root.querySelector('[data-diving-waste-error]');
+        if (err) err.classList.add('d-none');
+        setStatus('saving');
+        fetch(root.dataset.submitUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+                _token: root.dataset.csrf,
+                formCode: root.dataset.formCode,
+                studyId: parseInt(root.dataset.studyId, 10),
+                serviceQuestionId: parseInt(root.dataset.serviceQuestionId, 10),
+                rows: buildRows()
+            })
+        }).then(function (r) {
+            return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
+        }).then(function (result) {
+            if (result.ok && result.json) {
+                applyServerPayload(result.json);
+                setStatus('saved');
+                clearTimeout(root._dwSavedTimer);
+                root._dwSavedTimer = setTimeout(function () { setStatus('hint'); }, 2000);
+                return;
+            }
+            var msg = (result.json && result.json.error) ? result.json.error : ('HTTP ' + result.status);
+            if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+            setStatus('error', msg);
+        }).catch(function (e) {
+            var msg = String((e && e.message) || 'Network error');
+            if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+            setStatus('error', msg);
+        });
+    }
+
+    if (root.dataset.studyFormReadonly === '1') {
+        fillFromInitial();
+        var roDw = root.dataset.readonlySaveResponse;
+        if (roDw) {
+            try {
+                applyServerPayload(JSON.parse(roDw));
+            } catch (eDw) {}
+        }
+        root.querySelectorAll('input, select, button').forEach(function (el) { el.disabled = true; });
+        var stRo = root.querySelector('[data-diving-waste-autosave-status]');
+        if (stRo) stRo.classList.add('d-none');
+        return;
+    }
+
+    fillFromInitial();
+    setStatus('hint');
+    scheduleSave();
+    root.querySelectorAll('input, select').forEach(function (el) {
+        el.addEventListener('input', scheduleSave);
+        el.addEventListener('change', scheduleSave);
+    });
+})();
+</script>

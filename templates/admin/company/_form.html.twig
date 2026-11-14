@@ -1,0 +1,100 @@
+{{ form_start(form) }}
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="mb-3">
+                {{ form_label(form.company_name, 'Company Name'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set company_nameClass = form.company_name.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+                {{ form_widget(form.company_name, {'attr': {'class': company_nameClass, 'placeholder': 'Company Name'|trans}}) }}
+                {% if not form.company_name.vars.valid %}
+                    {% for error in form.company_name.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                {{ form_label(form.phone_number, 'Phone Number'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set phone_numberClass = form.phone_number.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+                {{ form_widget(form.phone_number, {'attr': {'class': phone_numberClass, 'placeholder': 'Phone Number'|trans}}) }}
+                {% if not form.phone_number.vars.valid %}
+                    {% for error in form.phone_number.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="mb-3">
+                {{ form_label(form.country, 'Country'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set countryClass = form.country.vars.valid ? 'form-control select2' : 'form-control is-invalid select2' %}
+                {{ form_widget(form.country, {'attr': {'class': countryClass, 'placeholder': 'Country'|trans}}) }}
+                {% if not form.country.vars.valid %}
+                    {% for error in form.country.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6 ">
+            <div class="mb-3">
+                {% if cities is defined  %}
+                    <div id="city-container" >
+                        {{ include('admin/company/_city_list.html.twig') }}
+                    </div>
+                {% else %}
+                    <div id="city-container" class="visually-hidden">
+
+                    </div>
+                {% endif %}
+                {#{{ form_label(form.city, 'City'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set cityClass = form.city.vars.valid ? 'form-control select2' : 'form-control is-invalid select2' %}
+                {{ form_widget(form.city, {'attr': {'class': cityClass, 'placeholder': 'City'|trans}}) }}
+                {% if not form.city.vars.valid %}
+                    {% for error in form.city.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}#}
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+
+        <div class="col-md-12">
+            <div class="mb-3">
+                {{ form_label(form.address, 'Address'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {% set addressClass = form.address.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+                {{ form_widget(form.address, {'attr': {'class': addressClass, 'placeholder': 'Address'|trans}}) }}
+                {% if not form.address.vars.valid %}
+                    {% for error in form.address.vars.errors %}
+                        <div class="invalid-feedback">
+                            {{ error.message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <div>
+        <button type="submit" class="btn btn-primary w-md">{{ button_label|default('Save') }}</button>
+    </div>
+{{ form_end(form) }}

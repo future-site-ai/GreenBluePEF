@@ -1,0 +1,67 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ "New Company"|trans }}{% endblock %}
+
+{% block stylesheets %}
+
+{% endblock %}
+
+{% block content %}
+
+    {{ component('breadcrumb', { pagetitle: 'Companies'|trans, title: 'New Company'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_company_index') }}">
+                                <i class="fa fa-arrow-left mx-2"></i>
+                                {{ "Cancel"|trans }}
+                            </a>
+                        </div>
+
+
+
+
+                    </div>
+
+                    <!-- start form -->
+                    <div class="row">
+                        <div class="col-xl-6">
+                            <div class="card">
+                                <div class="card-body">
+
+
+
+
+                                    {{ include('admin/company/_form.html.twig', {'button_label': 'Update'}) }}
+
+                                </div>
+                                <!-- end card body -->
+                            </div>
+                            <!-- end card -->
+                        </div>
+                        <!-- end col -->
+
+                    </div>
+                    <!-- end form -->
+
+                </div>
+            </div>
+        </div> <!-- end col -->
+    </div> <!-- end row -->
+
+
+
+
+
+
+
+{% endblock %}
+
+
+{% block javascripts %}
+    {{ include('admin/company/_script.html.twig') }}
+{% endblock %}

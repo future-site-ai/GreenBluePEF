@@ -1,0 +1,103 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Emission Factor"|trans }}{% endblock %}
+{% block stylesheets %}
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Emission Factor'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                        <div class="text-secondary small">
+                            {{ 'Active dataset (EMISSION_DATASET_CODE):'|trans }} <strong>{{ active_dataset }}</strong>.
+                            {{ 'A factor without a country is generic: it is used for every country that has no own factor.'|trans }}
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            {% for dataset in datasets %}
+                                <a class="btn btn-outline-primary" href="{{ path('app_emission_factor_export', {'dataset': dataset.code}) }}">
+                                    <i class="bx bx-download me-1"></i>{{ 'Export'|trans }} {{ dataset.code }} (CSV)
+                                </a>
+                            {% endfor %}
+                            <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#factor-import">
+                                <i class="bx bx-upload me-1"></i>{{ 'Import CSV'|trans }}
+                            </button>
+                            <a class="btn btn-success" href="{{ path('app_emission_factor_new') }}">
+                                <i class="bx bx-plus me-1"></i>{{ "New emission factor"|trans }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="collapse mb-4" id="factor-import">
+                        <form method="post" action="{{ path('app_emission_factor_import') }}" enctype="multipart/form-data" class="card card-body bg-light">
+                            <p class="mb-3 small">
+                                {{ 'Columns: code, name, material_category, impact_category, value, unit, country_iso2, year, quality, source, source_ref, licence, notes. The same material, country and year in a dataset is updated, not duplicated. Export a dataset to get a template.'|trans }}
+                            </p>
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-5"><label class="form-label">{{ 'CSV file'|trans }}</label><input type="file" name="csv" accept=".csv,text/csv" class="form-control" required></div>
+                                <div class="col-md-3"><label class="form-label">{{ 'Dataset code'|trans }}</label><input type="text" name="dataset" value="{{ active_dataset }}" pattern="[A-Za-z0-9_]{2,64}" class="form-control" required></div>
+                                <div class="col-md-2"><label class="form-label">{{ 'Name (new dataset)'|trans }}</label><input type="text" name="name" class="form-control"></div>
+                                <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">{{ 'Import'|trans }}</button></div>
+                            </div>
+                            <input type="hidden" name="_token" value="{{ csrf_token('emission_factor_import') }}">
+                        </form>
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Material"|trans }}</th>
+                            <th>{{ "Dataset"|trans }}</th>
+                            <th>{{ "Value"|trans }}</th>
+                            <th>{{ "Year"|trans }}</th>
+                            <th>{{ "Country"|trans }}</th>
+                            <th>{{ "Quality"|trans }}</th>
+                            <th>{{ "Source"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for emission_factor in emission_factors %}
+                            <tr>
+                                <td>{{ emission_factor.id }}</td>
+                                <td>{{ emission_factor.material ? emission_factor.material.name : '' }}</td>
+                                <td>{{ emission_factor.dataset ? emission_factor.dataset.name : '' }}</td>
+                                <td class="text-nowrap">
+                                    {% for v in emission_factor.emissionFactorValues %}{{ v.value|number_format(4) }} {{ v.unit }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+                                </td>
+                                <td>{{ emission_factor.year }}</td>
+                                <td>{{ emission_factor.country ? emission_factor.country.countryIso2 : 'Generic'|trans }}</td>
+                                <td>
+                                    {% set q = emission_factor.quality %}
+                                    {% if q %}<span class="badge {{ q == 'ILLUSTRATIVE' ? 'badge-soft-warning' : (q == 'DERIVED' ? 'badge-soft-info' : 'badge-soft-success') }}">{{ q }}</span>{% endif %}
+                                </td>
+                                <td class="small" style="max-width: 320px; white-space: normal;" title="{{ emission_factor.notes }}">
+                                    {{ emission_factor.source }}{% if emission_factor.licence %}<br><span class="text-secondary">{{ emission_factor.licence }}</span>{% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+                                        <a href="{{ path('app_emission_factor_edit', {'id': emission_factor.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+{% endblock %}

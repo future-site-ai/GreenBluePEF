@@ -1,0 +1,52 @@
+{% set impact = climate_impact_summary(kgCo2e) %}
+{% set trees = impact.tree_years %}
+{% if impact.is_removal and trees > 0 and trees < 1 %}
+    {% set treeCount = trees|number_format(1, '.', ',') %}
+{% else %}
+    {% set treeCount = trees|number_format(0, '.', ',') %}
+{% endif %}
+{% set treeWord = (trees >= 0.95 and trees <= 1.05) ? 'tree'|trans : 'trees'|trans %}
+{% if impact.is_removal %}
+    {% set treeEquivalent = 'Equivalent to net carbon removal by %count% %tree_word% within 1 year'|trans({'%count%': treeCount, '%tree_word%': treeWord}) %}
+{% else %}
+    {% set treeEquivalent = 'Equivalent to carbon absorption by %count% %tree_word% within 1 year'|trans({'%count%': treeCount, '%tree_word%': treeWord}) %}
+{% endif %}
+
+{% if size|default('compact') == 'global' %}
+    <div class="study-report-climate-impact study-report-climate-impact--global">
+        <p class="text-muted mb-2">{{ 'Climate Change Impact'|trans }}</p>
+        <h3 class="study-report-climate-impact__total mb-3{% if impact.is_removal %} study-report-climate-impact__total--removal{% endif %}">
+            {{ impact.kgco2e|number_format(0, '.', ',') }}
+            <span class="study-report-climate-impact__unit">kgCO<sub>2</sub>e</span>
+        </h3>
+        <div class="row g-3">
+            <div class="col-md-7">
+                <span class="fw-semibold">{{ treeEquivalent }} 🌳</span>
+            </div>
+            <div class="col-md-5">
+                <small class="text-muted d-block mb-1">{{ 'Impact Level'|trans }}</small>
+                <span class="study-report-climate-impact__level fw-semibold">
+                    {{ impact.icon }} {{ impact.rating|trans }}
+                </span>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="study-report-climate-impact">
+        <div class="study-report-climate-impact__line">
+            <span class="study-report-climate-impact__label">{{ 'Climate Change Impact'|trans }}:</span>
+            <span class="study-report-climate-impact__value fw-semibold{% if impact.is_removal %} text-success{% endif %}">
+                {{ impact.kgco2e|number_format(0, '.', ',') }} kgCO<sub>2</sub>e
+            </span>
+        </div>
+        <div class="study-report-climate-impact__line">
+            <span class="study-report-climate-impact__value">{{ treeEquivalent }} 🌳</span>
+        </div>
+        <div class="study-report-climate-impact__line">
+            <span class="study-report-climate-impact__label">{{ 'Impact Level'|trans }}:</span>
+            <span class="study-report-climate-impact__value fw-semibold">
+                {{ impact.icon }} {{ impact.rating|trans }}
+            </span>
+        </div>
+    </div>
+{% endif %}

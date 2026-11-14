@@ -1,0 +1,9 @@
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+    # English only. To add a language: add it here, in config/packages/translation.yaml
+    # (enabled_locales) and as translations/messages.<locale>.yaml.
+    requirements:
+        _locale: en

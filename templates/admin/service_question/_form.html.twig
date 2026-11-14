@@ -1,0 +1,65 @@
+{{ form_start(form) }}
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="mb-3">
+            {{ form_label(form.service, 'Service'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set serviceClass = form.service.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.service, {'attr': {'class': serviceClass, 'placeholder': 'Select one'|trans}}) }}
+            {% if not form.service.vars.valid %}
+                {% for error in form.service.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="mb-3">
+            {{ form_label(form.studyType, 'Study Type'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set studyTypeClass = form.studyType.vars.valid ? 'form-control' : 'form-control is-invalid' %}
+            {{ form_widget(form.studyType, {'attr': {'class': studyTypeClass, 'placeholder': 'Select one'|trans}}) }}
+            {% if not form.studyType.vars.valid %}
+                {% for error in form.studyType.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="mb-3">
+            {{ form_label(form.question, 'Question'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set questionClass = form.question.vars.valid ? 'form-control select2' : 'form-control is-invalid select2' %}
+            {{ form_widget(form.question, {'attr': {'class': questionClass, 'placeholder': 'Select one'|trans}}) }}
+            {% if not form.question.vars.valid %}
+                {% for error in form.question.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="mb-3">
+            {{ form_label(form.materials, 'Materials'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {% set materialsClass = form.materials.vars.valid ? 'form-control select2' : 'form-control is-invalid select2' %}
+            {{ form_widget(form.materials, {'attr': {'class': materialsClass}}) }}
+            {% if not form.materials.vars.valid %}
+                {% for error in form.materials.vars.errors %}
+                    <div class="invalid-feedback">
+                        {{ error.message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div>
+    <button type="submit" class="btn btn-primary w-md">{{ button_label|default('Save') }}</button>
+</div>
+{{ form_end(form) }}

@@ -1,0 +1,22 @@
+<div class="study-question-forms-stack p-3 p-lg-4">
+    {% if readOnly is defined and readOnly %}
+        <div class="alert study-question-lock-alert rounded-3 mb-4 py-3 px-3" role="status">
+            <div class="d-flex align-items-start gap-2">
+                <i class="fa fa-lock study-question-lock-icon mt-1" aria-hidden="true"></i>
+                <div class="small">
+                    <p class="fw-semibold text-body mb-1">{{ 'This study has been submitted.'|trans }}</p>
+                    <p class="text-muted mb-0">{{ 'Below is the data you submitted for this question. It cannot be edited.'|trans }}</p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% if forms is empty and formCodes is empty %}
+        <p class="text-muted small mb-0">{{ 'No forms are configured for this question yet.'|trans }}</p>
+    {% endif %}
+    {% for form in forms %}
+        {% include form.template with form.variables %}
+    {% endfor %}
+    {% if forms is empty and formCodes is not empty %}
+        <p class="text-muted small mb-0">{{ "Form codes (no UI registered yet):"|trans }} {{ formCodes|join(', ') }}</p>
+    {% endif %}
+</div>

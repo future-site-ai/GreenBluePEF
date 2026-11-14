@@ -1,0 +1,115 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ 'Reorder categories'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .category-sortable-handle { cursor: grab; }
+        .category-sortable-handle:active { cursor: grabbing; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Reorder categories'|trans }) }}
+
+    <div class="row">
+        <div class="col-12 col-lg-8 mx-lg-auto">
+            <div class="card">
+                <div class="card-body">
+                    <p class="text-muted mb-3">{{ 'Drag rows to set the order. This order is used in the study workspace.'|trans }}</p>
+
+                    <ul
+                        id="category-sortable-list"
+                        class="list-group list-group-flush border rounded mb-3"
+                        data-reorder-url="{{ path('app_category_reorder_save', { _locale: app.request.locale }) }}"
+                        data-csrf="{{ csrf_token('category_reorder') }}"
+                    >
+                        {% for category in categories %}
+                            <li
+                                class="list-group-item d-flex align-items-center gap-3 category-sortable-item"
+                                data-id="{{ category.id }}"
+                            >
+                                <span class="text-muted user-select-none category-sortable-handle" aria-hidden="true" title="{{ 'Drag to reorder'|trans }}"><i class="fa fa-grip-vertical"></i></span>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="fw-semibold text-truncate">{{ category.translate(app.request.locale, false).getTranslatedName }}</div>
+                                    <div class="small text-muted text-truncate">{{ category.code }}</div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <button type="button" class="btn btn-primary" id="category-reorder-save">
+                            <i class="fa fa-save me-1" aria-hidden="true"></i>{{ 'Save order'|trans }}
+                        </button>
+                        <a href="{{ path('app_category_index', { _locale: app.request.locale }) }}" class="btn btn-outline-secondary">
+                            {{ 'Back to list'|trans }}
+                        </a>
+                    </div>
+                    <div class="alert alert-danger mt-3 mb-0 d-none rounded-3" id="category-reorder-error" role="alert"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('vendor/sortablejs/Sortable.min.js') }}"></script>
+    <script>
+    (function () {
+        var list = document.getElementById('category-sortable-list');
+        if (!list || typeof Sortable === 'undefined') return;
+
+        new Sortable(list, {
+            animation: 150,
+            handle: '.category-sortable-handle',
+            ghostClass: 'bg-light',
+            chosenClass: 'shadow-sm'
+        });
+
+        var saveBtn = document.getElementById('category-reorder-save');
+        var errBox = document.getElementById('category-reorder-error');
+        if (!saveBtn) return;
+
+        saveBtn.addEventListener('click', function () {
+            if (errBox) errBox.classList.add('d-none');
+            var ids = [];
+            list.querySelectorAll('.category-sortable-item').forEach(function (li) {
+                var id = li.getAttribute('data-id');
+                if (id) ids.push(parseInt(id, 10));
+            });
+            saveBtn.disabled = true;
+            fetch(list.dataset.reorderUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': list.dataset.csrf
+                },
+                body: JSON.stringify({ ids: ids })
+            }).then(function (r) {
+                return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
+            }).then(function (res) {
+                saveBtn.disabled = false;
+                if (res.ok && res.json && res.json.ok) {
+                    window.location.href = {{ path('app_category_index', { _locale: app.request.locale })|json_encode|raw }};
+                    return;
+                }
+                var msg = (res.json && res.json.error) ? res.json.error : ('HTTP ' + res.status);
+                if (errBox) {
+                    errBox.textContent = msg;
+                    errBox.classList.remove('d-none');
+                }
+            }).catch(function () {
+                saveBtn.disabled = false;
+                if (errBox) {
+                    errBox.textContent = {{ 'Network error.'|trans|json_encode|raw }};
+                    errBox.classList.remove('d-none');
+                }
+            });
+        });
+    })();
+    </script>
+{% endblock %}

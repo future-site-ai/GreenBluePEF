@@ -1,0 +1,48 @@
+# GreenBluePEF: `docker compose up -d`, then open http://localhost:8080
+# Settings: docker/defaults.env, overridden by .env.docker (copy .env.docker.example).
+name: greenbluepef
+
+x-env: &env
+  env_file:
+    - path: docker/defaults.env
+    - path: .env.docker
+      required: false
+
+services:
+  app:
+    <<: *env
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: greenbluepef-app
+    ports:
+      - "${GREENBLUEPEF_PORT:-8080}:80"
+    volumes:
+      - uploads:/var/www/html/public/uploads
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  database:
+    <<: *env
+    image: mariadb:11.4
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  mailer:
+    # Catches outgoing email: http://localhost:8025 (set MAILER_DSN to a real SMTP server in production)
+    image: axllent/mailpit:v1.21
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+    restart: unless-stopped
+
+volumes:
+  database:
+  uploads:

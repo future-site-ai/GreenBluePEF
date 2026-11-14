@@ -1,0 +1,221 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Study"|trans }}{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .admin-study-filters .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+        .admin-study-filters .form-select {
+            min-height: 2.3rem;
+        }
+        .admin-study-reset-btn {
+            min-height: 2.3rem;
+            font-weight: 600;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Study'|trans }) }}
+    {% set nameOptions = [] %}
+    {% set regionOptions = [] %}
+    {% set serviceOptions = [] %}
+    {% set studyTypeOptions = [] %}
+    {% set statusOptions = [] %}
+    {% for study in studies %}
+        {% if study.name and study.name not in nameOptions %}
+            {% set nameOptions = nameOptions|merge([study.name]) %}
+        {% endif %}
+        {% set regionName = study.region ? study.region.name : '—' %}
+        {% if regionName not in regionOptions %}
+            {% set regionOptions = regionOptions|merge([regionName]) %}
+        {% endif %}
+        {% set serviceName = study.service ? study.service.name : '—' %}
+        {% if serviceName not in serviceOptions %}
+            {% set serviceOptions = serviceOptions|merge([serviceName]) %}
+        {% endif %}
+        {% set studyTypeName = study.studyType ? study.studyType.name : '—' %}
+        {% if studyTypeName not in studyTypeOptions %}
+            {% set studyTypeOptions = studyTypeOptions|merge([studyTypeName]) %}
+        {% endif %}
+        {% set statusName = study.studyStatus ? study.studyStatus.name : '—' %}
+        {% if statusName not in statusOptions %}
+            {% set statusOptions = statusOptions|merge([statusName]) %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_study_new') }}">
+                                <i class="fa fa-building mx-2"></i>
+                                {{ "Create New Study"|trans }}
+                            </a>
+                        </div>
+                    </div>
+                    <div class="row g-3 admin-study-filters mb-3">
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="admin-study-filter-name" class="form-label">{{ 'Name'|trans }}</label>
+                            <select id="admin-study-filter-name" class="form-select admin-study-filter" data-col-index="1">
+                                <option value="">{{ 'All'|trans }}</option>
+                                {% for option in nameOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="admin-study-filter-region" class="form-label">{{ 'Region'|trans }}</label>
+                            <select id="admin-study-filter-region" class="form-select admin-study-filter" data-col-index="2">
+                                <option value="">{{ 'All'|trans }}</option>
+                                {% for option in regionOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="admin-study-filter-service" class="form-label">{{ 'Service'|trans }}</label>
+                            <select id="admin-study-filter-service" class="form-select admin-study-filter" data-col-index="3">
+                                <option value="">{{ 'All'|trans }}</option>
+                                {% for option in serviceOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="admin-study-filter-type" class="form-label">{{ 'Study Type'|trans }}</label>
+                            <select id="admin-study-filter-type" class="form-select admin-study-filter" data-col-index="5">
+                                <option value="">{{ 'All'|trans }}</option>
+                                {% for option in studyTypeOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2">
+                            <label for="admin-study-filter-status" class="form-label">{{ 'Study Status'|trans }}</label>
+                            <select id="admin-study-filter-status" class="form-select admin-study-filter" data-col-index="4">
+                                <option value="">{{ 'All'|trans }}</option>
+                                {% for option in statusOptions|sort %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-2 d-flex align-items-end">
+                            <button type="button" id="admin-study-filter-reset" class="btn btn-outline-secondary w-100 admin-study-reset-btn">
+                                <i class="fa fa-undo me-1"></i>{{ 'Reset filters'|trans }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Name"|trans }}</th>
+                            <th>{{ "Region"|trans }}</th>
+                            <th>{{ "Service"|trans }}</th>
+                            <th>{{ "Study Status"|trans }}</th>
+                            <th>{{ "Study Type"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for study in studies %}
+                            <tr>
+                                <td>{{ study.id }}</td>
+                                <td>{{ study.name }}</td>
+                                <td>{{ study.region ? study.region.name : '—' }}</td>
+                                <td>{{ study.service ? study.service.name : '' }}</td>
+                                <td>{{ study.studyStatus ? study.studyStatus.name : '' }}</td>
+                                <td>{{ study.studyType ? study.studyType.name : '' }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+                                        <a href="{{ path('app_study_report', {'_locale': app.request.locale|default('en'), 'id': study.id}) }}" class="text-primary"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Report"|trans }}"
+                                           aria-label="Report">
+                                            <i class="fa fa-file"></i>
+                                        </a>
+                                        <a href="{{ path('app_study_edit', {'id': study.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        (function () {
+            var tableEl = $('#datatable-buttons');
+            if (!tableEl.length) return;
+
+            var filterSelects = Array.from(document.querySelectorAll('.admin-study-filter'));
+            var resetButton = document.getElementById('admin-study-filter-reset');
+            var filtersBound = false;
+
+            function bindFilters(dataTable) {
+                if (filtersBound) return;
+                filtersBound = true;
+
+                function escapeRegex(value) {
+                    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                }
+
+                function applyFilters() {
+                    filterSelects.forEach(function (select) {
+                        var colIndex = parseInt(select.dataset.colIndex || '-1', 10);
+                        if (colIndex < 0) return;
+                        var raw = (select.value || '').trim();
+                        if (raw === '') {
+                            dataTable.column(colIndex).search('');
+                        } else {
+                            dataTable.column(colIndex).search('^' + escapeRegex(raw) + '$', true, false);
+                        }
+                    });
+                    dataTable.draw();
+                }
+
+                filterSelects.forEach(function (select) {
+                    select.addEventListener('change', applyFilters);
+                });
+
+                if (resetButton) {
+                    resetButton.addEventListener('click', function () {
+                        filterSelects.forEach(function (select) {
+                            select.value = '';
+                        });
+                        applyFilters();
+                    });
+                }
+            }
+
+            tableEl.on('init.dt', function () {
+                bindFilters(tableEl.DataTable());
+            });
+
+            $(function () {
+                if ($.fn.dataTable.isDataTable(tableEl[0])) {
+                    bindFilters(tableEl.DataTable());
+                }
+            });
+        })();
+    </script>
+{% endblock %}

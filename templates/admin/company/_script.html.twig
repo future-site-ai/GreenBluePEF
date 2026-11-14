@@ -1,0 +1,41 @@
+<script>
+    $("#company_country").on('change', function() {
+
+        updateDataByArg();
+    });
+
+    function updateDataByArg(){
+        let url_text = window.location.protocol + "{{  url('app_get_cities',{}, true)  }}";
+        let url = new URL(url_text)
+        updateData(url)
+    }
+
+    function updateData(url){
+
+
+        // Add more parameters
+        let params = new URLSearchParams(url.search);
+
+
+        let countrySelect = document.getElementById("company_country");
+
+        params.set('country', encodeURIComponent(countrySelect.value));
+
+        // Update the URL with new parameters
+        url.search = params.toString();
+        // console.log(url)
+        fetch(url.toString(), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+
+
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('city-container').innerHTML = html;
+                $('#city-container').removeClass('visually-hidden')
+                $('#city-select').select2({});
+            });
+
+    }
+
+</script>

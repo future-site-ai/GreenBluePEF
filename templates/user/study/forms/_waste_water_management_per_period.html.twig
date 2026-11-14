@@ -1,0 +1,238 @@
+{% set readOnly = readOnly ?? false %}
+{% set management_options = [
+    { label: 'Collected, pre‑filtered, then discharged to the public sewer'|trans, id: 'collected' },
+    { label: 'Re‑used in a closed‑loop system'|trans, id: 'reused' },
+    { label: 'Discharge to the sea'|trans, id: 'discharge_sea' },
+    { label: 'No specific treatment'|trans, id: 'no_specific_treatment' },
+] %}
+
+<div
+    class="study-waste-water-management card shadow-sm border-0 mb-4"
+    data-study-waste-water-form
+    data-study-form-readonly="{{ readOnly ? '1' : '0' }}"
+    data-instance-id="{{ instanceId }}"
+    data-study-id="{{ studyId }}"
+    data-form-code="{{ formCode }}"
+    data-service-question-id="{{ serviceQuestionId }}"
+    data-csrf="{{ csrf_token('study_process_form') }}"
+    data-submit-url="{{ path('user_study_form_submit', {id: studyId, _locale: app.request.locale}) }}"
+    data-trans-saving="{{ 'Saving…'|trans }}"
+    data-trans-saved="{{ 'All changes saved'|trans }}"
+    data-trans-sync-hint="{{ 'Changes sync automatically'|trans }}"
+    data-initial-data="{{ initialData|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') }}"
+>
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="mb-0 fw-semibold">{{ 'Waste water management per period'|trans }}</h5>
+        <span class="text-muted study-form-autosave-status" data-waste-water-autosave-status aria-live="polite"></span>
+    </div>
+    <div class="card-body px-4 py-3">
+        <div class="row mb-4 align-items-end g-3">
+            <div class="col-md-6">
+                <label for="{{ instanceId }}-water-way" class="form-label">{{ 'Management option'|trans }}</label>
+                <select id="{{ instanceId }}-water-way" class="form-select" data-waste-water-way>
+                    {% for opt in management_options %}
+                        <option value="{{ opt.id }}">{{ opt.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="{{ instanceId }}-water-amount" class="form-label">{{ 'Total waste water (m³)'|trans }}</label>
+                <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                    class="form-control"
+                    id="{{ instanceId }}-water-amount"
+                    data-waste-water-amount
+                >
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-lg-8">
+                <div class="card border bg-light bg-opacity-50">
+                    <div class="card-body py-3">
+                        <p class="text-muted mb-2 study-form-impact-label">{{ "Waste water management impact"|trans }}</p>
+                        <p class="mb-0 fs-4 fw-semibold text-primary">
+                            <span data-waste-water-impact>0</span>
+                            <span class="fs-6 fw-normal text-body">(kgCO<sub>2</sub>eq)</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-danger py-2 mt-3 mb-0 d-none rounded-3" data-waste-water-error role="alert"></div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var root = document.querySelector('[data-study-waste-water-form][data-instance-id="{{ instanceId }}"]');
+        if (!root) return;
+
+        var AUTOSAVE_MS = 500;
+        var waySelect = root.querySelector('[data-waste-water-way]');
+        var amountInput = root.querySelector('[data-waste-water-amount]');
+        var impactEl = root.querySelector('[data-waste-water-impact]');
+
+        function setStatus(mode, errorMessage) {
+            var st = root.querySelector('[data-waste-water-autosave-status]');
+            if (!st) return;
+            st.classList.remove('text-success', 'text-danger', 'text-muted');
+            if (mode === 'saving') {
+                st.textContent = root.dataset.transSaving || 'Saving...';
+                st.classList.add('text-muted');
+            } else if (mode === 'saved') {
+                st.textContent = root.dataset.transSaved || 'Saved';
+                st.classList.add('text-success');
+            } else if (mode === 'error') {
+                st.textContent = errorMessage || 'Error';
+                st.classList.add('text-danger');
+            } else {
+                st.textContent = root.dataset.transSyncHint || '';
+                st.classList.add('text-muted');
+            }
+        }
+
+        function getManagementOption() {
+            return waySelect ? String(waySelect.value || '') : '';
+        }
+
+        function getAmountM3() {
+            var v = amountInput ? parseFloat(amountInput.value) : NaN;
+            if (isNaN(v) || v < 0) return 0;
+            return v;
+        }
+
+        function applyServerPayload(json) {
+            if (!impactEl || !json || !json.payload || json.payload.form !== 'waste_water') return;
+            if (json.payload.impactKg != null) {
+                var x = parseFloat(json.payload.impactKg);
+                impactEl.textContent = isNaN(x) ? '0.00' : x.toFixed(2);
+            }
+        }
+
+        function buildRows() {
+            return [{
+                managementOption: getManagementOption(),
+                amountM3: getAmountM3()
+            }];
+        }
+
+        function fillFromInitial() {
+            var raw = root.dataset.initialData || '{}';
+            var data = {};
+            try {
+                data = JSON.parse(raw);
+            } catch (e) {
+                data = {};
+            }
+            if (!data || typeof data !== 'object') return;
+
+            if (waySelect && data.managementOption) {
+                var code = String(data.managementOption);
+                for (var i = 0; i < waySelect.options.length; i++) {
+                    if (waySelect.options[i].value === code) {
+                        waySelect.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+            if (amountInput && data.amountM3 != null && data.amountM3 !== '') {
+                var a = parseFloat(data.amountM3);
+                amountInput.value = isNaN(a) ? '0' : String(a);
+            }
+        }
+
+        function scheduleSave() {
+            clearTimeout(root._wasteWaterSaveTimer);
+            root._wasteWaterSaveTimer = setTimeout(performSave, AUTOSAVE_MS);
+        }
+
+        function performSave() {
+            var err = root.querySelector('[data-waste-water-error]');
+            if (err) err.classList.add('d-none');
+
+            setStatus('saving');
+            var body = {
+                _token: root.dataset.csrf,
+                formCode: root.dataset.formCode,
+                studyId: parseInt(root.dataset.studyId, 10),
+                serviceQuestionId: parseInt(root.dataset.serviceQuestionId, 10),
+                rows: buildRows()
+            };
+
+            fetch(root.dataset.submitUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(body)
+            }).then(function (r) {
+                return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
+            }).then(function (res) {
+                if (res.ok && res.json) {
+                    applyServerPayload(res.json);
+                    setStatus('saved');
+                    clearTimeout(root._wasteWaterSavedHintTimer);
+                    root._wasteWaterSavedHintTimer = setTimeout(function () {
+                        setStatus('hint');
+                    }, 2000);
+                    return;
+                }
+                var msg = (res.json && res.json.error) ? res.json.error : ('HTTP ' + res.status);
+                if (err) {
+                    err.textContent = msg;
+                    err.classList.remove('d-none');
+                }
+                setStatus('error', msg);
+            }).catch(function (e) {
+                var msg = String((e && e.message) || 'Network error');
+                if (err) {
+                    err.textContent = msg;
+                    err.classList.remove('d-none');
+                }
+                setStatus('error', msg);
+            });
+        }
+
+        if (root.dataset.studyFormReadonly === '1') {
+            fillFromInitial();
+            var rawRo = root.dataset.initialData || '{}';
+            var dataRo = {};
+            try { dataRo = JSON.parse(rawRo); } catch (e) { dataRo = {}; }
+            var impactFromDb = dataRo && dataRo.impactKg != null ? parseFloat(dataRo.impactKg) : NaN;
+            if (impactEl) {
+                if (!isNaN(impactFromDb)) {
+                    impactEl.textContent = impactFromDb.toFixed(2);
+                } else {
+                    var WW_FACTORS = { collected: 0.44, reused: 0.10, discharge_sea: 0.005, no_specific_treatment: 0.006 };
+                    var opt = waySelect ? String(waySelect.value || '') : '';
+                    var amt = amountInput ? parseFloat(amountInput.value) : NaN;
+                    if (isNaN(amt) || amt < 0) amt = 0;
+                    var f = WW_FACTORS[opt] || 0;
+                    impactEl.textContent = (f * amt).toFixed(2);
+                }
+            }
+            root.querySelectorAll('input, select, button').forEach(function (el) {
+                el.disabled = true;
+            });
+            var stRo = root.querySelector('[data-waste-water-autosave-status]');
+            if (stRo) stRo.classList.add('d-none');
+            return;
+        }
+
+        fillFromInitial();
+        setStatus('hint');
+        scheduleSave();
+
+        if (waySelect) {
+            waySelect.addEventListener('change', scheduleSave);
+        }
+        if (amountInput) {
+            amountInput.addEventListener('input', scheduleSave);
+            amountInput.addEventListener('change', scheduleSave);
+        }
+    })();
+</script>

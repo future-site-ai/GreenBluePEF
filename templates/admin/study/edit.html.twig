@@ -1,0 +1,50 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ "Edit Study"|trans }}{% endblock %}
+
+
+{% block stylesheets %}
+
+
+{% endblock %}
+
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: 'Study'|trans, title: 'Edit Study'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_study_index') }}">
+                                <i class="fa fa-arrow-left mx-2"></i>
+                                {{ "Cancel"|trans }}
+                            </a>
+                        </div>
+                        <div class="p-2 bd-highlight">
+                            {{ include('admin/study/_delete_form.html.twig') }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xl-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    {{ include('admin/study/_form.html.twig', {'button_label': 'Update'}) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+
+{% block javascripts %}
+
+
+
+{% endblock %}

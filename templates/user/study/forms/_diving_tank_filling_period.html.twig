@@ -1,0 +1,211 @@
+{% set readOnly = readOnly ?? false %}
+<div
+    class="study-diving-tank-filling card shadow-sm border-0 mb-4"
+    data-study-diving-tank-filling-form
+    data-study-form-readonly="{{ readOnly ? '1' : '0' }}"
+    data-instance-id="{{ instanceId }}"
+    data-study-id="{{ studyId }}"
+    data-form-code="{{ formCode }}"
+    data-service-question-id="{{ serviceQuestionId }}"
+    data-csrf="{{ csrf_token('study_process_form') }}"
+    data-submit-url="{{ path('user_study_form_submit', {id: studyId, _locale: app.request.locale}) }}"
+    data-trans-saving="{{ 'Saving…'|trans }}"
+    data-trans-saved="{{ 'All changes saved'|trans }}"
+    data-trans-sync-hint="{{ 'Changes sync automatically'|trans }}"
+    data-initial-data="{{ initialData|json_encode(constant('JSON_UNESCAPED_UNICODE'))|e('html_attr') }}"
+>
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="mb-0 fw-semibold">{{ 'Tank filling (compressor)'|trans }}</h5>
+        <span class="text-muted study-form-autosave-status" data-diving-tank-autosave-status aria-live="polite"></span>
+    </div>
+    <div class="card-body px-4 py-3">
+        <div class="row g-4 align-items-stretch">
+            <div class="col-md-4">
+                <div class="card border h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ instanceId }}-filling-system">{{ 'Filling system'|trans }}</label>
+                            <select id="{{ instanceId }}-filling-system" class="form-select" data-dtf-filling-system>
+                                {% for system in compressorOptions %}
+                                    <option value="{{ system.code }}">{{ system.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label" for="{{ instanceId }}-fill-number">{{ 'Number of fills'|trans }}</label>
+                            <input type="number" min="0" step="1" value="0" class="form-control form-control-lg text-center" id="{{ instanceId }}-fill-number" data-dtf-fill-count>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8 d-flex justify-content-center align-items-center">
+                <div class="w-100" style="max-width: 520px;">
+                    <h4 class="fill-system-value mb-3 text-warning text-center fw-bold">
+                        <span data-dtf-impact-num>0</span> (kgCO<sub>2</sub>eq)
+                    </h4>
+                    <div class="progress mb-4" style="height: 22px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" data-dtf-progress style="width: 0%; background-color: #198754;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <p class="mt-3 text-muted study-form-intro mb-0">
+                        {{ 'After choosing the filling system and the number of fills, values are saved automatically.'|trans }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-danger py-2 mt-3 mb-0 d-none rounded-3" data-diving-tank-error role="alert"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var root = document.querySelector('[data-study-diving-tank-filling-form][data-instance-id="{{ instanceId }}"]');
+    if (!root) return;
+    var AUTOSAVE_MS = 500;
+
+    function num(el, def) {
+        if (!el) return def;
+        var v = parseFloat(el.value);
+        return isNaN(v) || v < 0 ? def : v;
+    }
+
+    function buildRows() {
+        var sel = root.querySelector('[data-dtf-filling-system]');
+        var code = sel ? String(sel.value || '') : '';
+        return [{
+            fillingSystemCode: code,
+            fillCount: num(root.querySelector('[data-dtf-fill-count]'), 0)
+        }];
+    }
+
+    function updateImpactBar(impactKg) {
+        var bar = root.querySelector('[data-dtf-progress]');
+        if (!bar) return;
+        var v = parseFloat(impactKg);
+        if (isNaN(v) || v < 0) v = 0;
+        var w = Math.min(100, v);
+        bar.style.width = w + '%';
+        bar.setAttribute('aria-valuenow', String(w));
+
+        // Map 0..100 to hue 120..0 (green -> orange -> red).
+        var hue = Math.max(0, 120 - ((w / 100) * 120));
+        bar.style.backgroundColor = 'hsl(' + hue + ', 85%, 45%)';
+    }
+
+    function fillFromInitial() {
+        var raw = root.dataset.initialData || '{}';
+        var data = {};
+        try { data = JSON.parse(raw); } catch (e) { data = {}; }
+        if (!data || typeof data !== 'object') return;
+        var sel = root.querySelector('[data-dtf-filling-system]');
+        if (sel && data.fillingSystemCode != null) {
+            var want = String(data.fillingSystemCode);
+            for (var i = 0; i < sel.options.length; i++) {
+                if (sel.options[i].value === want) {
+                    sel.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+        var inp = root.querySelector('[data-dtf-fill-count]');
+        if (inp && data.fillCount != null) {
+            var n = parseFloat(data.fillCount);
+            inp.value = isNaN(n) ? '0' : String(n);
+        }
+        if (data.impactKg != null) {
+            var ig = parseFloat(data.impactKg);
+            if (!isNaN(ig)) {
+                var elNum = root.querySelector('[data-dtf-impact-num]');
+                if (elNum) elNum.textContent = ig.toFixed(2);
+                updateImpactBar(ig);
+            }
+        }
+    }
+
+    function setStatus(mode, errorMessage) {
+        var st = root.querySelector('[data-diving-tank-autosave-status]');
+        if (!st) return;
+        st.classList.remove('text-success', 'text-danger', 'text-muted');
+        if (mode === 'saving') {
+            st.textContent = root.dataset.transSaving || 'Saving...';
+            st.classList.add('text-muted');
+        } else if (mode === 'saved') {
+            st.textContent = root.dataset.transSaved || 'Saved';
+            st.classList.add('text-success');
+        } else if (mode === 'error') {
+            st.textContent = errorMessage || 'Error';
+            st.classList.add('text-danger');
+        } else {
+            st.textContent = root.dataset.transSyncHint || '';
+            st.classList.add('text-muted');
+        }
+    }
+
+    function applyServerPayload(json) {
+        if (!json || !json.payload || json.payload.form !== 'diving_tank_filling') return;
+        var p = json.payload;
+        var impact = p.impactKg != null ? parseFloat(p.impactKg) : (typeof json.totalEmissions === 'number' ? json.totalEmissions : null);
+        var el = root.querySelector('[data-dtf-impact-num]');
+        if (el && impact != null && !isNaN(impact)) {
+            el.textContent = impact.toFixed(2);
+        }
+        if (impact != null && !isNaN(impact)) {
+            updateImpactBar(impact);
+        }
+    }
+
+    function scheduleSave() {
+        clearTimeout(root._dtfSaveTimer);
+        root._dtfSaveTimer = setTimeout(performSave, AUTOSAVE_MS);
+    }
+
+    function performSave() {
+        var err = root.querySelector('[data-diving-tank-error]');
+        if (err) err.classList.add('d-none');
+        setStatus('saving');
+        fetch(root.dataset.submitUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+                _token: root.dataset.csrf,
+                formCode: root.dataset.formCode,
+                studyId: parseInt(root.dataset.studyId, 10),
+                serviceQuestionId: parseInt(root.dataset.serviceQuestionId, 10),
+                rows: buildRows()
+            })
+        }).then(function (r) {
+            return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
+        }).then(function (result) {
+            if (result.ok && result.json) {
+                applyServerPayload(result.json);
+                setStatus('saved');
+                clearTimeout(root._dtfSavedTimer);
+                root._dtfSavedTimer = setTimeout(function () { setStatus('hint'); }, 2000);
+                return;
+            }
+            var msg = (result.json && result.json.error) ? result.json.error : ('HTTP ' + result.status);
+            if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+            setStatus('error', msg);
+        }).catch(function (e) {
+            var msg = String((e && e.message) || 'Network error');
+            if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+            setStatus('error', msg);
+        });
+    }
+
+    if (root.dataset.studyFormReadonly === '1') {
+        fillFromInitial();
+        root.querySelectorAll('input, select, button').forEach(function (el) { el.disabled = true; });
+        var stRo = root.querySelector('[data-diving-tank-autosave-status]');
+        if (stRo) stRo.classList.add('d-none');
+        return;
+    }
+
+    fillFromInitial();
+    setStatus('hint');
+    scheduleSave();
+    root.querySelectorAll('input, select').forEach(function (el) {
+        el.addEventListener('input', scheduleSave);
+        el.addEventListener('change', scheduleSave);
+    });
+})();
+</script>

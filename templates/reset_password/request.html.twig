@@ -1,0 +1,24 @@
+{% extends 'layouts/auth.html.twig' %}
+{% block title %}{{ 'Reset your password'|trans }}{% endblock %}
+{% block auth_card %}
+    <h2 class="h2 text-center mb-3">{{ 'Forgot password'|trans }}</h2>
+    {% for flash_error in app.flashes('reset_password_error') %}
+        <div class="alert alert-danger">{{ flash_error }}</div>
+    {% endfor %}
+    <p class="text-secondary mb-4">{{ 'Enter your email address and we will send you a link to reset your password.'|trans }}</p>
+    {{ form_start(requestForm) }}
+        <div class="mb-3">
+            {{ form_label(requestForm.email, 'Email'|trans, {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(requestForm.email, {'attr': {'class': 'form-control', 'placeholder': 'you@example.org', 'autocomplete': 'email'}}) }}
+            {{ form_errors(requestForm.email) }}
+        </div>
+        <div class="form-footer">
+            <button class="btn btn-primary w-100" type="submit">{{ 'Send password reset email'|trans }}</button>
+        </div>
+    {{ form_end(requestForm) }}
+{% endblock %}
+{% block auth_after %}
+    <div class="text-center text-secondary mt-3">
+        {{ 'Remember your password?'|trans }} <a href="{{ path('app_login', {'_locale': app.request.locale|default('en')}) }}">{{ 'Sign in'|trans }}</a>
+    </div>
+{% endblock %}

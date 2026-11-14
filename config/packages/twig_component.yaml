@@ -1,0 +1,9 @@
+# config/packages/twig_component.yaml
+twig_component:
+  # 1) Avoid “anonymous_template_directory” deprecation
+  anonymous_template_directory: 'components/'
+
+  # 2) Provide explicit “defaults” for your component namespaces
+  defaults:
+    # Map your PHP namespace → template subdirectory
+    App\Twig\Components\: 'components/'

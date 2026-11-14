@@ -1,0 +1,118 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Question"|trans }}{% endblock %}
+{% block stylesheets %}
+
+
+
+
+{% endblock %}
+
+{% block content %}
+
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Question'|trans }) }}
+
+
+
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                        <div class="p-2">
+                            <label for="category-filter" class="form-label mb-1">{{ "Category"|trans }}</label>
+                            <select id="category-filter" class="form-select">
+                                <option value="">{{ "All"|trans }}</option>
+                            </select>
+                        </div>
+                        <div class="p-2">
+                            <a class="btn btn-success px-5" href="{{ path('app_question_new') }}">
+                                <i class="fa fa-building mx-2"></i>
+                                {{ "Create New Question"|trans }}
+                            </a>
+                        </div>
+
+
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Code"|trans }}</th>
+                            <th>{{ "Category"|trans }}</th>
+                            <th>{{ "Name"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for question in questions %}
+                            <tr>
+                                <td>{{ question.id }}</td>
+                                <td><code class="small">{{ question.code }}</code></td>
+                                <td>{{ question.category ? question.category.translate(app.request.locale,false).getTranslatedName : '' }}</td>
+
+                                <td>{{ question.translate(app.request.locale,false).getTranslatedName }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+
+                                        <a href="{{ path('app_question_edit', {'id': question.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+                                    </div>
+                                    {# <a href="{{ path('app_category_show', {'id': category.id}) }}">show</a>
+                                    <a href="{{ path('app_category_edit', {'id': category.id}) }}">edit</a>#}
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+
+
+                </div>
+            </div>
+        </div> <!-- end col -->
+    </div> <!-- end row -->
+
+
+{% endblock %}
+
+{% block javascripts %}
+
+    <!-- Required datatable js -->
+    <!-- Buttons examples -->
+
+    <!-- Responsive examples -->
+
+    <!-- Datatable init js -->
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#datatable-buttons').DataTable();
+            var categoryFilter = $('#category-filter');
+            var categoryColumnIndex = 2;
+
+            table.column(categoryColumnIndex).data().unique().sort().each(function (categoryName) {
+                if (categoryName) {
+                    categoryFilter.append(
+                        $('<option></option>').attr('value', categoryName).text(categoryName)
+                    );
+                }
+            });
+
+            categoryFilter.on('change', function () {
+                var value = $.fn.dataTable.util.escapeRegex($(this).val());
+                table
+                    .column(categoryColumnIndex)
+                    .search(value ? '^' + value + '$' : '', true, false)
+                    .draw();
+            });
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ 'Study report'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .study-report-kpi .card { border: 1px solid #e9edf4; }
+        .study-report-kpi h3 { font-size: 1.5rem; margin-bottom: 0; }
+        .study-report-print-only { display: none; }
+        .study-report-table {
+            width: 100%;
+            table-layout: fixed;
+        }
+        .study-report-table th,
+        .study-report-table td {
+            padding: 0.85rem 0.75rem;
+            vertical-align: middle;
+        }
+        .study-report-table td {
+            min-height: 3.2rem;
+        }
+        .study-report-col-question { width: 40%; }
+        .study-report-col-total { width: 22%; }
+        .study-report-col-status { width: 18%; }
+        .study-report-col-updated { width: 20%; }
+        .study-report-cell-truncate {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .study-report-climate-impact {
+            border: 1px solid #e9edf4;
+            border-radius: 0.375rem;
+            padding: 1rem 1.25rem;
+            background: #f8fafc;
+        }
+        .study-report-climate-impact--global {
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            background: transparent;
+        }
+        .study-report-climate-impact__total {
+            font-size: 1.5rem;
+            margin-bottom: 0;
+            color: #1e293b;
+        }
+        .study-report-climate-impact__total--removal {
+            color: #198754;
+        }
+        .study-report-climate-impact__unit {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #64748b;
+        }
+        .study-report-climate-impact__level {
+            font-size: 1.1rem;
+        }
+        .study-report-climate-impact__line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.5rem;
+            margin-bottom: 0.4rem;
+            line-height: 1.5;
+        }
+        .study-report-climate-impact__line:last-child {
+            margin-bottom: 0;
+        }
+        .study-report-climate-impact__label {
+            color: #64748b;
+        }
+        .study-report-climate-impact__value {
+            color: #1e293b;
+        }
+        @media print {
+            #layout-wrapper .main-content .page-title-box,
+            #layout-wrapper .main-content .btn,
+            #layout-wrapper .main-content .breadcrumb {
+                display: none !important;
+            }
+            .study-report-print-only { display: block; }
+            .card { box-shadow: none !important; border: 1px solid #dfe3eb !important; }
+            .page-content { padding-top: 0 !important; }
+            .study-report-cell-truncate {
+                white-space: normal !important;
+                overflow: visible !important;
+                text-overflow: clip !important;
+                word-break: break-word;
+                overflow-wrap: anywhere;
+            }
+            .study-report-climate-impact {
+                background: #fff !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Study report'|trans }) }}
+    <div class="alert alert-info d-print-block small">
+        {{ 'This report is an estimate made with open emission factors (see Admin > Emission factors for each source). It is not a certified Product Environmental Footprint (PEF) study.'|trans }}
+    </div>
+    {% set numericUnitSuffix = report.impactCategoryUnits is not empty ? ' ' ~ report.impactCategoryUnits|join(', ') : '' %}
+    {% set backHref = backUrl|default('') %}
+    {% if backHref is empty %}
+        {% set backHref = path(backRoute, {'_locale': app.request.locale|default('en')}) %}
+    {% endif %}
+
+    <div class="study-report-print-only mb-4">
+        <h3 class="mb-1">{{ 'Study report'|trans }}</h3>
+        <div class="text-muted">
+            {{ study.name }} - {{ 'Generated at'|trans }} {{ 'now'|date('Y-m-d H:i') }}
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12 d-flex gap-2">
+            <a class="btn btn-light" href="{{ backHref }}">
+                <i class="fa fa-arrow-left me-1"></i>{{ 'Back'|trans }}
+            </a>
+            <button class="btn btn-primary" type="button" onclick="window.print()">
+                <i class="fa fa-print me-1"></i>{{ 'Print / Save PDF'|trans }}
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <small class="text-muted d-block">{{ 'Study name'|trans }}</small>
+                    <span class="fw-semibold">{{ study.name }}</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">{{ 'Service'|trans }}</small>
+                    <span class="fw-semibold">{{ study.service ? study.service.name : '—' }}</span>
+                </div>
+                <div class="col-md-2">
+                    <small class="text-muted d-block">{{ 'Unit number'|trans }}</small>
+                    <span class="fw-semibold">{{ study.unitNumber is not null ? study.unitNumber : '—' }}</span>
+                </div>
+                <div class="col-md-4">
+                    <small class="text-muted d-block">{{ 'Impact category unit'|trans }}</small>
+                    <span class="fw-semibold">
+                        {% if report.impactCategoryUnits is not empty %}
+                            {{ report.impactCategoryUnits|join(', ') }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">{{ 'Start date'|trans }}</small>
+                    <span class="fw-semibold">{{ study.startDate ? study.startDate|date('Y-m-d') : '—' }}</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">{{ 'End date'|trans }}</small>
+                    <span class="fw-semibold">{{ study.endDate ? study.endDate|date('Y-m-d') : '—' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row study-report-kpi">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <p class="text-muted mb-2">{{ 'Total questions'|trans }}</p>
+                    <h3>{{ report.totalQuestions }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <p class="text-muted mb-2">{{ 'Answered questions'|trans }}</p>
+                    <h3>{{ report.answeredQuestions }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <p class="text-muted mb-2">{{ 'Global numeric total'|trans }}</p>
+                    <h3>{{ report.grandNumericTotal|number_format(2, '.', ',') }}{{ numericUnitSuffix }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card study-report-kpi mb-4">
+        <div class="card-body">
+            {{ include('study/_climate_impact_summary.html.twig', {
+                kgCo2e: report.grandNumericTotal,
+                size: 'global'
+            }) }}
+        </div>
+    </div>
+
+    {% for category in report.categories %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">{{ category.categoryName }}</h5>
+            </div>
+            <div class="card-body">
+                {{ include('study/_climate_impact_summary.html.twig', {
+                    kgCo2e: category.categoryNumericTotal
+                }) }}
+
+                <div class="table-responsive mt-3">
+                    <table class="table table-bordered align-middle mb-0 study-report-table">
+                        <thead class="table-light">
+                        <tr>
+                            <th class="study-report-col-question">{{ 'Service question'|trans }}</th>
+                            <th class="study-report-col-total">{{ 'Numeric total'|trans }}</th>
+                            <th class="study-report-col-status">{{ 'Status'|trans }}</th>
+                            <th class="study-report-col-updated">{{ 'Last updated'|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in category.items %}
+                            <tr>
+                                <td><span class="study-report-cell-truncate">{{ item.questionLabel }}</span></td>
+                                <td><span class="study-report-cell-truncate">{{ item.numericTotal|number_format(2, '.', ',') }}{{ numericUnitSuffix }}</span></td>
+                                <td>
+                                    {% if item.isAnswered %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">{{ 'Answered'|trans }}</span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-secondary border border-warning-subtle">{{ 'Not answered'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="study-report-cell-truncate">{{ item.updatedAt ? item.updatedAt|date('Y-m-d H:i') : '—' }}</span></td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">{{ 'No service questions found'|trans }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center text-muted">
+                {{ 'No report data available for this study.'|trans }}
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,159 @@
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const countrySelect = document.getElementById("region_country");
+        const cityContainer = document.getElementById("region-city-container");
+        const citySelectWrapper = document.getElementById("region-city-select-wrapper");
+        const newCityForm = document.getElementById("region-new-city-form");
+
+        if (!countrySelect) return;
+
+        function showCitySection(show) {
+            if (cityContainer) {
+                cityContainer.classList.toggle('visually-hidden', !show);
+            }
+        }
+
+        function showNewCityForm(show) {
+            if (citySelectWrapper) citySelectWrapper.classList.toggle('visually-hidden', show);
+            if (newCityForm) newCityForm.classList.toggle('visually-hidden', !show);
+        }
+
+        function loadCities(countryId) {
+            if (!countryId) {
+                showCitySection(false);
+                return;
+            }
+
+            var selectedCityId = cityContainer ? cityContainer.getAttribute('data-selected-city-id') : '';
+            var url = new URL("{{ url('app_get_cities', {}, true) }}", window.location.origin);
+            url.searchParams.set('country', countryId);
+            url.searchParams.set('context', 'region');
+            if (selectedCityId) {
+                url.searchParams.set('selected_city', selectedCityId);
+            }
+
+            fetch(url.toString(), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(response => response.text())
+                .then(html => {
+                    const citiesWrapper = document.getElementById("region-cities-ajax-wrapper");
+                    if (citiesWrapper) {
+                        citiesWrapper.innerHTML = html;
+                        const select = document.getElementById("region-city-select");
+                        if (select && typeof $ !== 'undefined' && $.fn.select2) {
+                            $(select).select2({ placeholder: "{{ "Select a city or add new"|trans }}", width: '100%' });
+                        }
+                    }
+                    showCitySection(true);
+                    showNewCityForm(false);
+                });
+        }
+
+        // Handle city select change - use both 'change' and 'select2:select' for Select2 compatibility
+        function handleCityChange(e) {
+            var value = $(this).val();
+            var isNewCity = value === '__new__';
+            showNewCityForm(isNewCity);
+            var flagInput = document.getElementById('add_new_city_flag');
+            if (flagInput) flagInput.value = isNewCity ? '1' : '0';
+            var nameInput = document.getElementById('new_city_name');
+            var latInput = document.getElementById('new_city_latitude');
+            var lngInput = document.getElementById('new_city_longitude');
+            [nameInput, latInput, lngInput].forEach(function(i) { if (i) i.removeAttribute('required'); });
+            if (isNewCity && nameInput) nameInput.setAttribute('required', 'required');
+        }
+        $(document).on('change select2:select', '#region-city-select', handleCityChange);
+
+        // Country change - use jQuery for Select2 compatibility (works on both new and edit pages)
+        $(document).on('change', '#region_country', function() {
+            var countryId = $(this).val();
+            if (countryId) {
+                loadCities(countryId);
+            } else {
+                showCitySection(false);
+            }
+        });
+
+        // On page load, if country is pre-selected (edit mode), load cities
+        if (countrySelect && countrySelect.value) {
+            loadCities(countrySelect.value);
+        }
+
+        // Map picker for latitude/longitude
+        var regionCityMap = null;
+        var regionCityMapModal = document.getElementById('region-city-map-modal');
+        var pickFromMapBtn = document.getElementById('region-pick-from-map-btn');
+
+        function roundTo4(num) {
+            return parseFloat(num.toFixed(4));
+        }
+
+        function initRegionCityMap() {
+            if (regionCityMap) return regionCityMap;
+
+            var latInput = document.getElementById('new_city_latitude');
+            var lngInput = document.getElementById('new_city_longitude');
+            var defaultLat = 50, defaultLng = 50;
+            if (newCityForm) {
+                var dlat = newCityForm.getAttribute('data-default-lat');
+                var dlng = newCityForm.getAttribute('data-default-lng');
+                if (dlat && dlng) { defaultLat = parseFloat(dlat) || 50; defaultLng = parseFloat(dlng) || 50; }
+            }
+            if (latInput && latInput.value && lngInput && lngInput.value) {
+                defaultLat = parseFloat(latInput.value) || defaultLat;
+                defaultLng = parseFloat(lngInput.value) || defaultLng;
+            }
+
+            regionCityMap = L.map('region-city-map').setView([defaultLat, defaultLng], 10);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(regionCityMap);
+
+            regionCityMap.on('click', function(e) {
+                var lat = roundTo4(e.latlng.lat);
+                var lng = roundTo4(e.latlng.lng);
+                if (latInput) latInput.value = lat;
+                if (lngInput) lngInput.value = lng;
+                var latSpan = document.getElementById('region-map-lat');
+                var lngSpan = document.getElementById('region-map-lng');
+                if (latSpan) latSpan.textContent = lat;
+                if (lngSpan) lngSpan.textContent = lng;
+                if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                    bootstrap.Modal.getInstance(regionCityMapModal).hide();
+                }
+            });
+
+            return regionCityMap;
+        }
+
+        if (pickFromMapBtn && regionCityMapModal) {
+            pickFromMapBtn.addEventListener('click', function() {
+                if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                    var modal = bootstrap.Modal.getOrCreateInstance(regionCityMapModal);
+                    modal.show();
+                } else if (typeof $ !== 'undefined') {
+                    $(regionCityMapModal).modal('show');
+                }
+            });
+
+            $(regionCityMapModal).on('shown.bs.modal', function() {
+                var map = initRegionCityMap();
+                map.invalidateSize();
+                var latInput = document.getElementById('new_city_latitude');
+                var lngInput = document.getElementById('new_city_longitude');
+                var latSpan = document.getElementById('region-map-lat');
+                var lngSpan = document.getElementById('region-map-lng');
+                if (latSpan) latSpan.textContent = latInput && latInput.value ? latInput.value : '-';
+                if (lngSpan) lngSpan.textContent = lngInput && lngInput.value ? lngInput.value : '-';
+                if (latInput && latInput.value && lngInput && lngInput.value) {
+                    var lat = parseFloat(latInput.value);
+                    var lng = parseFloat(lngInput.value);
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        map.setView([lat, lng], map.getZoom());
+                    }
+                }
+            });
+        }
+    });
+</script>

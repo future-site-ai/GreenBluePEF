@@ -1,0 +1,117 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Service Question"|trans }}{% endblock %}
+{% block stylesheets %}
+{% endblock %}
+
+{% block content %}
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Service Question'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="p-2">
+                            <label for="service-filter" class="form-label mb-1">{{ "Service"|trans }}</label>
+                            <select id="service-filter" class="form-select">
+                                <option value="">{{ "All"|trans }}</option>
+                            </select>
+                            </div>
+                            <div class="p-2">
+                                <label for="study-type-filter" class="form-label mb-1">{{ "Study Type"|trans }}</label>
+                                <select id="study-type-filter" class="form-select">
+                                    <option value="">{{ "All"|trans }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="p-2">
+                            <a class="btn btn-success px-5" href="{{ path('app_service_question_new') }}">
+                                <i class="fa fa-building mx-2"></i>
+                                {{ "Create New Service Question"|trans }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Service"|trans }}</th>
+                            <th>{{ "Study Type"|trans }}</th>
+                            <th>{{ "Question"|trans }}</th>
+                            <th>{{ "actions"|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for service_question in service_questions %}
+                            <tr>
+                                <td>{{ service_question.id }}</td>
+                                <td>{{ service_question.service ? service_question.service.name : '' }}</td>
+                                <td>{{ service_question.studyType ? service_question.studyType.name : '' }}</td>
+                                <td>{{ service_question.question ? service_question.question.translate(app.request.locale,false).getTranslatedName: '' }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3 fs-6">
+                                        <a href="{{ path('app_service_question_edit', {'id': service_question.id}) }}" class="text-oro"
+                                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                           title="" data-bs-original-title="{{ "Edit"|trans }}"
+                                           aria-label="Edit">
+                                            <i class="fa fa-pen"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        $(document).ready(function () {
+            var table = $('#datatable-buttons').DataTable();
+            var serviceFilter = $('#service-filter');
+            var studyTypeFilter = $('#study-type-filter');
+            var serviceColumnIndex = 1;
+            var studyTypeColumnIndex = 2;
+
+            table.column(serviceColumnIndex).data().unique().sort().each(function (serviceName) {
+                if (serviceName) {
+                    serviceFilter.append(
+                        $('<option></option>').attr('value', serviceName).text(serviceName)
+                    );
+                }
+            });
+
+            table.column(studyTypeColumnIndex).data().unique().sort().each(function (studyTypeName) {
+                if (studyTypeName) {
+                    studyTypeFilter.append(
+                        $('<option></option>').attr('value', studyTypeName).text(studyTypeName)
+                    );
+                }
+            });
+
+            serviceFilter.on('change', function () {
+                var value = $.fn.dataTable.util.escapeRegex($(this).val());
+                table
+                    .column(serviceColumnIndex)
+                    .search(value ? '^' + value + '$' : '', true, false)
+                    .draw();
+            });
+
+            studyTypeFilter.on('change', function () {
+                var value = $.fn.dataTable.util.escapeRegex($(this).val());
+                table
+                    .column(studyTypeColumnIndex)
+                    .search(value ? '^' + value + '$' : '', true, false)
+                    .draw();
+            });
+        });
+    </script>
+{% endblock %}

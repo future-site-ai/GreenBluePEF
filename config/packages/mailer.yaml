@@ -1,0 +1,6 @@
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        # Sender of every email (registration, password reset). Set MAILER_FROM / MAILER_FROM_NAME in .env.local.
+        headers:
+            From: '%env(MAILER_FROM_NAME)% <%env(MAILER_FROM)%>'

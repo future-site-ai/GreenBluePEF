@@ -1,0 +1,135 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ "Edit Question"|trans }}{% endblock %}
+
+{% block stylesheets %}
+
+    <style>
+        form .tox .tox-edit-area, form .tox .tox-promotion, form .tox .tox-statusbar {
+            background-color: #222f3e !important;
+        }
+        form .tox .tox-toolbar__primary {
+            background-color: #222f3e !important;
+        }
+
+        form .tox .tox-editor-header, form .tox .tox-menubar {
+            background-color:   #222f3e  !important;
+        }
+        .tox .tox-menubar {
+            background: repeating-linear-gradient(transparent 0 1px, transparent 1px 39px) center top 39px / 100% calc(100% - 39px) no-repeat;
+            background-color: #222f3e !important;
+        }
+        form .tox :not(svg):not(rect) {
+            color: #fff !important;
+        }
+        .tox .tox-promotion-link {
+            background-color: #32394e !important;
+        }
+        form .tox .tox-menubar .tox-mbtn {
+            background-color: #32394e !important;
+        }
+        form .tox .tox-toolbar__primary .tox-toolbar__group .tox-tbtn {
+            background-color: #32394e !important;
+        }
+        form .tox-toolbar-overlord {
+            background-color: #2a3042 !important;
+        }
+        .tox-collection {
+            background-color: #2a3042 !important;
+        }
+        .tox .tox-collection--list .tox-collection__item--enabled {
+            background-color: #2a3042 !important;
+        }
+        .tox-collection__item-label *{
+            background-color: #2a3042 !important;
+        }
+    </style>
+
+{% endblock %}
+
+{% block content %}
+
+    {{ component('breadcrumb', { pagetitle: 'Question'|trans, title: 'Edit Question'|trans }) }}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+                            <a class="btn btn-success px-5" href="{{ path('app_question_index') }}">
+                                <i class="fa fa-arrow-left mx-2"></i>
+                                {{ "Cancel"|trans }}
+                            </a>
+                        </div>
+
+                        <div class="p-2 bd-highlight">
+                            {{ include('admin/question/_delete_form.html.twig') }}
+                        </div>
+
+
+                    </div>
+
+                    <!-- start form -->
+                    <div class="row">
+                        <div class="col-xl-12">
+                            <div class="card">
+                                <div class="card-body">
+
+
+
+
+                                    {{ include('admin/question/_form.html.twig', {'button_label': 'Update'}) }}
+
+                                </div>
+                                <!-- end card body -->
+                            </div>
+                            <!-- end card -->
+                        </div>
+                        <!-- end col -->
+
+                    </div>
+                    <!-- end form -->
+
+                </div>
+            </div>
+        </div> <!-- end col -->
+    </div> <!-- end row -->
+
+
+
+
+
+
+
+{% endblock %}
+
+
+{% block javascripts %}
+    <!--tinymce js-->
+
+    <!-- init js -->
+    <script>
+        if(document.getElementById("question_description_en")){
+
+            tinymce.init({
+                selector: 'textarea#question_description_en',
+                height: 450,
+                // 1. Tell TinyMCE to use the dark skin bundle
+                skin: 'oxide-dark',
+                // 2. Load the matching dark content CSS
+                content_css: 'dark',
+                plugins: [
+                    'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+                    'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+                    'insertdatetime', 'media', 'table', 'help', 'wordcount'
+                ],
+                toolbar: 'undo redo | blocks | ' +
+                    'bold italic backcolor | alignleft aligncenter ' +
+                    'alignright alignjustify | bullist numlist outdent indent | ' +
+                    'removeformat | help',
+                content_style: 'body { font-family:"Poppins",sans-serif; font-size:16px ; padding:10px!important}'
+            });
+        }
+    </script>
+{% endblock %}

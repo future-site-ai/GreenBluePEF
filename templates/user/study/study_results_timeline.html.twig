@@ -1,0 +1,528 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ 'Study results timeline'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .timeline-page {
+            --timeline-primary: #0d4a82;
+            --timeline-primary-light: #1377ab;
+            --timeline-green: #32a200;
+            --timeline-green-light: #a4c400;
+            --timeline-muted: #5f7287;
+            --timeline-surface: #ffffff;
+            --timeline-soft-bg: #f0f7fc;
+        }
+        [data-bs-theme="dark"] .timeline-page {
+            --timeline-muted: #b9c8d9;
+            --timeline-surface: #142942;
+            --timeline-soft-bg: #0f1f33;
+        }
+        .timeline-page .card { border: 1px solid color-mix(in srgb, var(--timeline-primary) 22%, transparent); }
+        .timeline-kpi h3 { font-size: 1.65rem; font-weight: 700; color: var(--timeline-primary); margin-bottom: 0; }
+        .timeline-kpi .text-muted { font-size: 0.85rem; }
+        #study-timeline-chart { min-height: 220px; }
+        .timeline-filter-card { background: linear-gradient(145deg, var(--timeline-surface) 0%, var(--timeline-soft-bg) 100%); }
+        .timeline-detail-table th { white-space: nowrap; }
+        .timeline-detail-table td { vertical-align: middle; }
+        .timeline-empty { padding: 2.5rem 1rem; }
+        .per-category-chart-wrap {
+            position: relative;
+            min-height: 160px;
+        }
+        .category-breakdown-section .card-header h6 { color: var(--timeline-primary); }
+        [data-bs-theme="dark"] .timeline-page .category-breakdown-section .card-header.bg-white {
+            background-color: #13263e !important;
+            border-bottom-color: color-mix(in srgb, var(--timeline-primary) 25%, transparent);
+        }
+        [data-bs-theme="dark"] .timeline-page .category-breakdown-section .card-header h6 {
+            color: #e7eff8;
+        }
+        [data-bs-theme="dark"] .timeline-page .category-breakdown-section .badge.bg-light.text-dark {
+            background-color: color-mix(in srgb, var(--timeline-primary) 22%, #1b3550) !important;
+            color: #d8e7f6 !important;
+            border-color: color-mix(in srgb, var(--timeline-primary) 40%, transparent) !important;
+        }
+        .timeline-page .table thead.table-light th {
+            background: color-mix(in srgb, var(--timeline-primary) 10%, var(--timeline-surface));
+            color: var(--timeline-primary);
+            border-color: color-mix(in srgb, var(--timeline-primary) 22%, transparent);
+        }
+        [data-bs-theme="dark"] .timeline-page .table thead.table-light th {
+            background: color-mix(in srgb, var(--timeline-primary) 26%, #0f1f33);
+            color: #e7eff8;
+        }
+        .timeline-page .text-muted {
+            color: var(--timeline-muted) !important;
+        }
+        .timeline-page .btn.btn-primary {
+            background: linear-gradient(135deg, var(--timeline-primary) 0%, var(--timeline-green) 100%);
+            border: none;
+        }
+        .timeline-page .btn.btn-primary:hover {
+            background: linear-gradient(135deg, var(--timeline-primary-light) 0%, var(--timeline-green-light) 100%);
+            color: #1a2f06;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% set timeline_route_name = timeline_route_name|default('user_study_results_timeline') %}
+    {% set timeline_route_params_base = timeline_route_params_base|default({ _locale: app.request.locale }) %}
+    {% set back_route_name = back_route_name|default('user_study') %}
+    {% set back_route_params = back_route_params|default({ _locale: app.request.locale }) %}
+    {% set back_route_label = back_route_label|default('Back to studies'|trans) %}
+    {% set study_open_route_name = study_open_route_name|default('user_study_process') %}
+    {% set study_open_route_params_base = study_open_route_params_base|default({ _locale: app.request.locale }) %}
+    {% set study_report_route_name = study_report_route_name|default('user_study_report') %}
+    {% set study_report_route_params_base = study_report_route_params_base|default({ _locale: app.request.locale }) %}
+
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Study results timeline'|trans }) }}
+
+    <div class="row mb-3">
+        <div class="col-12 d-flex gap-2 align-items-center flex-wrap">
+            <a class="btn btn-light" href="{{ path(back_route_name, back_route_params) }}">
+                <i class="fa fa-arrow-left me-1"></i>{{ back_route_label }}
+            </a>
+            {% if timeline_subject_user is defined and timeline_subject_user %}
+                <span class="badge bg-info-subtle text-info border border-info-subtle">
+                    {{ 'Viewing user:'|trans }} {{ timeline_subject_user.email }}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="timeline-page">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="card timeline-filter-card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">{{ 'Compare studies'|trans }}</h5>
+                <p class="text-muted mb-3">{{ 'Pick a service and study type (draft and submitted studies are included). Then choose which studies appear in the charts.'|trans }}</p>
+                <form method="get" action="{{ path(timeline_route_name, timeline_route_params_base) }}" class="row g-3 align-items-end">
+                    <div class="col-md-8 col-lg-6">
+                        <label for="timeline-group" class="form-label">{{ 'Service and study type'|trans }}</label>
+                        <select name="group" id="timeline-group" class="form-select" required>
+                            <option value="">{{ 'Select…'|trans }}</option>
+                            {% for g in groups %}
+                                <option value="{{ g.serviceId }}__{{ g.studyTypeId }}"
+                                    {% if selected_service_id == g.serviceId and selected_study_type_id == g.studyTypeId %}selected{% endif %}>
+                                    {{ g.serviceName }} — {{ g.studyTypeName }} ({{ g.studyCount }} {{ 'studies'|trans }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">{{ 'Show timeline'|trans }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if groups is empty %}
+            <div class="card">
+                <div class="card-body timeline-empty text-center text-muted">
+                    <i class="bx bx-info-circle fs-1 d-block mb-2 opacity-50"></i>
+                    {{ 'You have no studies yet. Create a study to use the timeline comparison.'|trans }}
+                </div>
+            </div>
+        {% else %}
+            {% if study_library is not empty %}
+                <div class="card mb-4 border shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ 'Studies in this comparison'|trans }}</h5>
+                        <p class="text-muted small mb-3">{{ 'Tick the studies to include. Untick to remove them from the charts, then apply. Colors stay aligned with study order.'|trans }}</p>
+                        <form method="get" action="{{ path(timeline_route_name, timeline_route_params_base) }}" id="timeline-study-picker-form" class="timeline-study-picker">
+                            <input type="hidden" name="group" value="{{ selected_service_id }}__{{ selected_study_type_id }}">
+                            <input type="hidden" name="apply_filter" value="1">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="timeline-select-all">{{ 'Select all'|trans }}</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="timeline-select-none">{{ 'Clear selection'|trans }}</button>
+                                <button type="submit" class="btn btn-sm btn-primary">{{ 'Apply selection'|trans }}</button>
+                                {% if apply_filter %}
+                                    <a class="btn btn-sm btn-link" href="{{ path(timeline_route_name, timeline_route_params_base|merge({ group: selected_service_id ~ '__' ~ selected_study_type_id })) }}">{{ 'Reset to all studies'|trans }}</a>
+                                {% endif %}
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover align-middle mb-0 timeline-detail-table">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width:2.75rem"><span class="visually-hidden">{{ 'Include'|trans }}</span></th>
+                                        <th>{{ 'ID'|trans }}</th>
+                                        <th>{{ 'Study'|trans }}</th>
+                                        <th>{{ 'Status'|trans }}</th>
+                                        <th>{{ 'Region'|trans }}</th>
+                                        <th>{{ 'Period'|trans }}</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for row in study_library %}
+                                        <tr>
+                                            <td class="text-center">
+                                                <input class="form-check-input timeline-study-cb" type="checkbox" name="study_ids[]" value="{{ row.id }}" id="tl-st-{{ row.id }}"
+                                                    {% if row.id in selected_study_ids %}checked{% endif %}>
+                                            </td>
+                                            <td class="font-monospace small text-muted">#{{ row.id }}</td>
+                                            <td>
+                                                <label class="mb-0 fw-medium d-block" for="tl-st-{{ row.id }}">{{ row.name }}</label>
+                                                <a class="small" href="{{ path(study_open_route_name, study_open_route_params_base|merge({ id: row.id })) }}">{{ 'Open study'|trans }}</a>
+                                            </td>
+                                            <td>
+                                                {% if row.isSubmitted %}
+                                                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">{{ row.statusLabel }}</span>
+                                                {% else %}
+                                                    <span class="badge rounded-pill bg-warning-subtle text-dark border border-warning-subtle">{{ row.statusLabel ?: ('Draft'|trans) }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ row.region }}</td>
+                                            <td class="small text-nowrap">{% if row.start %}{{ row.start }}{% else %}—{% endif %} → {% if row.end %}{{ row.end }}{% else %}—{% endif %}</td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <script>
+                    (function () {
+                        var form = document.getElementById('timeline-study-picker-form');
+                        if (!form) return;
+                        document.getElementById('timeline-select-all')?.addEventListener('click', function () {
+                            form.querySelectorAll('.timeline-study-cb').forEach(function (cb) { cb.checked = true; });
+                        });
+                        document.getElementById('timeline-select-none')?.addEventListener('click', function () {
+                            form.querySelectorAll('.timeline-study-cb').forEach(function (cb) { cb.checked = false; });
+                        });
+                    })();
+                </script>
+            {% endif %}
+
+            {% if apply_filter and selected_study_ids is empty and study_library is not empty %}
+                <div class="alert alert-warning">{{ 'Select at least one study, or reset to all studies.'|trans }}</div>
+            {% endif %}
+
+            {% if comparison is not null %}
+            {% set unitSuffix = comparison.impactUnits is not empty ? ' ' ~ comparison.impactUnits|join(', ') : '' %}
+            <div class="row timeline-kpi g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <p class="text-muted mb-2">{{ 'Combined impact total'|trans }}</p>
+                            <h3>{{ comparison.combinedGrandTotal|number_format(2, '.', ',') }}{{ unitSuffix }}</h3>
+                            <small class="text-muted">{{ 'Sum of all study totals in this view'|trans }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <p class="text-muted mb-2">{{ 'Studies compared'|trans }}</p>
+                            <h3>{{ comparison.studies|length }}</h3>
+                            <small class="text-muted">{{ comparison.service.name }} · {{ comparison.studyType.name }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <p class="text-muted mb-2">{{ 'Overall date span'|trans }}</p>
+                            <h3 class="fs-5">
+                                {% if comparison.dateSpan.start and comparison.dateSpan.end %}
+                                    {{ comparison.dateSpan.start }} → {{ comparison.dateSpan.end }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </h3>
+                            <small class="text-muted">{{ 'Overlapping periods are shown on the timeline'|trans }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <h5 class="card-title mb-0">{{ 'Study periods on a timeline'|trans }}</h5>
+                            <span class="badge bg-primary-subtle text-primary">{{ 'Per period'|trans }}</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small mb-3">{{ 'Each bar is one study’s start–end window. Overlaps show when multiple studies cover the same calendar time.'|trans }}</p>
+                            {% if comparison.timelineSeries is empty %}
+                                <p class="text-muted mb-0">{{ 'No start/end dates are set for these studies; the timeline chart is unavailable.'|trans }}</p>
+                            {% else %}
+                                <div id="study-timeline-chart"></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">{{ 'Impact by question category'|trans }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small mb-3">{{ 'Grouped bars compare each study’s total within the same category (same numeric unit as single-study reports).'|trans }}</p>
+                            {% if comparison.categoryNames is not empty %}
+                                <div style="max-height: 420px; position: relative;">
+                                    <canvas id="study-category-chart"></canvas>
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">{{ 'No category totals available for these studies.'|trans }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">{{ 'Totals per study'|trans }}</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 timeline-detail-table">
+                            <thead class="table-light">
+                            <tr>
+                                <th class="text-nowrap">{{ 'ID'|trans }}</th>
+                                <th>{{ 'Study'|trans }}</th>
+                                <th>{{ 'Region'|trans }}</th>
+                                <th>{{ 'Start'|trans }}</th>
+                                <th>{{ 'End'|trans }}</th>
+                                <th class="text-end">{{ 'Total'|trans }}{{ unitSuffix }}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for s in comparison.studies %}
+                                <tr>
+                                    <td class="text-muted font-monospace small">#{{ s.id }}</td>
+                                    <td>
+                                        <a href="{{ path(study_report_route_name, study_report_route_params_base|merge({ id: s.id })) }}" class="fw-semibold text-decoration-none">{{ s.name }}</a>
+                                        <div class="small text-muted">{{ s.label }}</div>
+                                    </td>
+                                    <td>{{ s.region }}</td>
+                                    <td>{{ s.start ?: '—' }}</td>
+                                    <td>{{ s.end ?: '—' }}</td>
+                                    <td class="text-end font-monospace">{{ s.grandTotal|number_format(2, '.', ' ') }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-breakdown-section mb-2">
+                <h5 class="mb-1">{{ 'Category breakdown by study'|trans }}</h5>
+                <p class="text-muted small mb-3">{{ 'Horizontal bars compare each study in this category. Colors match the main comparison chart above.'|trans }}</p>
+                <div class="row g-3">
+                    {% for cat in comparison.categoryNames %}
+                        <div class="col-12">
+                            <div class="card mb-0 border shadow-sm">
+                                <div class="card-header py-2 d-flex flex-wrap align-items-center justify-content-between gap-2 bg-white">
+                                    <h6 class="mb-0">{{ cat }}</h6>
+                                    <span class="badge rounded-pill bg-light text-dark border">{{ 'Per study'|trans }}{{ unitSuffix }}</span>
+                                </div>
+                                <div class="card-body pt-3 pb-2">
+                                    <div class="per-category-chart-wrap">
+                                        <canvas id="per-cat-chart-{{ loop.index0 }}" aria-label="{{ 'Chart for category'|trans }} {{ cat }}"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% elseif selected_service_id > 0 and study_library is empty %}
+                <div class="alert alert-info mb-0">{{ 'No studies found for this service and study type.'|trans }}</div>
+            {% elseif selected_service_id == 0 %}
+                <div class="card">
+                    <div class="card-body timeline-empty text-center text-muted">
+                        {{ 'Select a service and study type above to view the timeline and category comparison.'|trans }}
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% if comparison is not null and comparison.categoryNames is not empty %}
+        <script src="{{ asset('vendor/chartjs/dist/chart.umd.js') }}"></script>
+    {% endif %}
+    {% if comparison is not null and comparison.timelineSeries is not empty %}
+        <script src="{{ asset('vendor/apexcharts/dist/apexcharts.min.js') }}"></script>
+    {% endif %}
+    <script>
+        (function () {
+            {% if comparison is not null %}
+            var timelineData = {{ comparison.timelineSeries|json_encode|raw }};
+            var studiesCount = {{ comparison.studies|length }};
+            if (timelineData && timelineData.length && typeof ApexCharts !== 'undefined') {
+                var el = document.querySelector('#study-timeline-chart');
+                if (el) {
+                    var h = Math.max(220, studiesCount * 44 + 80);
+                    el.style.minHeight = h + 'px';
+                    var chart = new ApexCharts(el, {
+                        series: [{ name: '{{ 'Study window'|trans|e('js') }}', data: timelineData }],
+                        chart: {
+                            height: h,
+                            type: 'rangeBar',
+                            toolbar: { show: true },
+                            fontFamily: 'inherit',
+                            zoom: { enabled: true }
+                        },
+                        plotOptions: {
+                            bar: {
+                                horizontal: true,
+                                barHeight: '70%',
+                                rangeBarGroupRows: false,
+                                distributed: true
+                            }
+                        },
+                        xaxis: { type: 'datetime' },
+                        yaxis: { show: true },
+                        dataLabels: { enabled: false },
+                        tooltip: {
+                            x: { format: 'yyyy-MM-dd' }
+                        },
+                        grid: { borderColor: '#e9ecef' }
+                    });
+                    chart.render();
+                }
+            }
+
+            var barPayload = {{ comparison.chartGroupedBar|json_encode|raw }};
+            var perCategoryCharts = {{ comparison.perCategoryBarCharts|default([])|json_encode|raw }};
+            var studyBarColors = {{ comparison.studyBarColors|default([])|json_encode|raw }};
+            if (barPayload && barPayload.labels && barPayload.labels.length && typeof Chart !== 'undefined') {
+                var ctx = document.getElementById('study-category-chart');
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: barPayload.labels,
+                            datasets: barPayload.datasets.map(function (ds) {
+                                return {
+                                    label: ds.label,
+                                    data: ds.data,
+                                    backgroundColor: ds.backgroundColor
+                                };
+                            })
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'bottom' },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (ctx) {
+                                            var v = ctx.parsed.y;
+                                            if (v == null) return ctx.dataset.label + ': —';
+                                            return ctx.dataset.label + ': ' + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    stacked: false,
+                                    ticks: { maxRotation: 45, minRotation: 0, autoSkip: true }
+                                },
+                                y: {
+                                    stacked: false,
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function (val) {
+                                            return Number(val).toLocaleString();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            if (perCategoryCharts && perCategoryCharts.length && typeof Chart !== 'undefined' && studyBarColors.length) {
+                {% set js_unit_suffix = comparison.impactUnits is not empty ? ' ' ~ comparison.impactUnits|join(', ') : '' %}
+                var unitHint = {{ js_unit_suffix|json_encode|raw }};
+                perCategoryCharts.forEach(function (block, idx) {
+                    var can = document.getElementById('per-cat-chart-' + idx);
+                    var wrap = can ? can.closest('.per-category-chart-wrap') : null;
+                    if (!can || !wrap || !block.labels || !block.data) {
+                        return;
+                    }
+                    var n = block.labels.length;
+                    var h = Math.min(Math.max(140, 56 + n * 34), 420);
+                    wrap.style.height = h + 'px';
+                    new Chart(can, {
+                        type: 'bar',
+                        data: {
+                            labels: block.labels,
+                            datasets: [{
+                                label: block.categoryName,
+                                data: block.data,
+                                backgroundColor: block.data.map(function (_, i) {
+                                    return studyBarColors[i % studyBarColors.length];
+                                }),
+                                borderWidth: 0,
+                                borderRadius: 4
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        title: function (items) {
+                                            return items.length ? items[0].label : '';
+                                        },
+                                        label: function (item) {
+                                            var v = item.parsed.x;
+                                            if (v == null) return '';
+                                            return Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (unitHint ? ' ' + unitHint.trim() : '');
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(0,0,0,0.06)' },
+                                    ticks: {
+                                        callback: function (val) {
+                                            return Number(val).toLocaleString();
+                                        }
+                                    }
+                                },
+                                y: {
+                                    grid: { display: false },
+                                    ticks: {
+                                        autoSkip: false,
+                                        font: { size: 11 }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                });
+            }
+            {% endif %}
+        })();
+    </script>
+{% endblock %}
