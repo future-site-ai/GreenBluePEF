@@ -119,10 +119,10 @@ def main():
     add("WATER_DESALINATED", "Desalinated seawater", "SERVICE", 3.5 * eu_grid, "kgCO2eq/m³", "ILLUSTRATIVE",
         SRC_THIS, "3.5 kWh/m³ reverse osmosis x EU-27 grid", LIC_CCBY,
         "Typical seawater reverse-osmosis energy use, EU-27 grid factor (Ember).")
-    for code, name in [("WATER_IMPORTED_TRANSPORT", "Imported water: delivery trip"),
-                       ("WATER_USAGE_IMPORTED_DISTANCE", "Imported water: delivery distance")]:
-        desnz(code, name, "SERVICE", "27_304_3120_4_1", "kgCO2eq/km",
-              notes="Rigid HGV >17 t, average laden, per vehicle km (one delivery trip).")
+    desnz("WATER_IMPORTED_TRANSPORT", "Imported water: delivery trip", "SERVICE", "27_304_3120_4_1", "kgCO2eq/km",
+          notes="Rigid HGV >17 t, average laden, per vehicle km (one delivery trip).")
+    desnz("WATER_USAGE_IMPORTED_DISTANCE", "Imported water: distance per m3", "SERVICE", "27_320_3228_14_1",
+          "kgCO2eq/(m³·km)", notes="General cargo ship, average, per tonne.km; 1 m3 of water = 1 tonne.")
 
     # ---- Wastewater --------------------------------------------------------
     desnz("WASTEWATER_COLLECTED_SEWER", "Collected, pre-filtered, discharged to public sewer", "SERVICE",
