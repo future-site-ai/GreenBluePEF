@@ -16,7 +16,7 @@ services:
       dockerfile: docker/Dockerfile
     image: greenbluepef-app
     ports:
-      - "${GREENBLUEPEF_PORT:-8080}:80"
+      - "127.0.0.1:${GREENBLUEPEF_PORT:-8080}:80"
     volumes:
       - uploads:/var/www/html/public/uploads
     depends_on:
@@ -40,7 +40,7 @@ services:
     # Catches outgoing email: http://localhost:8025 (set MAILER_DSN to a real SMTP server in production)
     image: axllent/mailpit:v1.21
     ports:
-      - "${MAILPIT_PORT:-8025}:8025"
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
     restart: unless-stopped
 
 volumes:
