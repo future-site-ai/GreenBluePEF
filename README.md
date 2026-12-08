@@ -147,8 +147,7 @@ funded by the European Union.
   <img src="public/images/eu-funded.png" alt="Funded by the European Union" height="56">
 </p>
 
-Views and opinions expressed are those of the author(s) only and do not necessarily reflect those of the European
-Union. Neither the European Union nor the granting authority can be held responsible for them.
+This application has been produced receiving funding from the European Union. The content of this application is a product of the TOURAL project Consortium, and it does not necessarily reflect the opinion of the European  Union. The authors and contributors of this document have taken any available measure in order for its content to be accurate and lawful. However, neither the project consortium as a whole nor the individual partners that implicitly or explicitly participated in the creation and publication of this application may be held responsible for any damage, financial or other loss or any other issue that may arise as a result of using the content of the application or any of the project outputs that the application may refer to.
 
 ## License
 
