@@ -1,73 +1,401 @@
 {% extends 'layouts/layouts-without-nav.html.twig' %}
-{% block title %}{{ 'Environmental footprint calculator'|trans }}{% endblock %}
-{% block content %}
-<header class="navbar navbar-expand-md d-print-none">
-    <div class="container-xl">
-        <a href="{{ path('home_page') }}" class="navbar-brand">
-            <img src="{{ asset('images/logo-long.png') }}" alt="{{ app_name }}" class="logo-h-48">
-        </a>
-        <div class="navbar-nav flex-row order-md-last gap-2">
-            <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn btn-primary">{{ 'Log in'|trans }}</a>
-            {% if registration_enabled %}
-                <a href="{{ path('app_register', {'_locale': 'en'}) }}" class="btn">{{ 'Sign up'|trans }}</a>
-            {% endif %}
-        </div>
-    </div>
-</header>
+{% block title %}{{ app_name }}{% endblock %}
 
-<section class="gbp-cover gbp-hero text-white">
-    <div class="container-xl">
-        <div class="row align-items-center">
-            <div class="col-lg-7">
-                <h1 class="display-5 fw-bold mb-3">{{ app_name }}</h1>
-                <p class="fs-2 mb-4 opacity-90">
-                    {{ 'A free, open-source tool to estimate the climate footprint (kg CO2 eq) of tourism services and local products.'|trans }}
-                </p>
-                <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn btn-lg btn-light">{{ 'Get started'|trans }}</a>
-                <a href="https://github.com/future-site-ai/greenbluepef" class="btn btn-lg btn-outline-light ms-2" target="_blank" rel="noopener">{{ 'Source code'|trans }}</a>
+{% block stylesheets %}
+    <style>
+        /* Font: system stack (no external font services in the open-source version). */
+
+        :root {
+            /* Extracted exactly from the uploaded logo */
+            --pef-green-light: #90c108;
+            --pef-green-dark: #2ea400;
+            --pef-blue-light: #1170a4;
+            --pef-blue-dark: #094676;
+            --pef-navy: #052642;
+
+            --font-main: 'Inter', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+        }
+
+        /* --- GLASSMORPHISM NAVBAR --- */
+        .navigation.greeblue-navbar {
+            background: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        .navigation.greeblue-navbar .nav-link {
+            color: var(--pef-blue-dark) !important;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .navigation.greeblue-navbar .nav-link:hover {
+            color: var(--pef-green-dark) !important;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero-section.greeblue-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 180px 0 120px 0;
+            background: linear-gradient(135deg, var(--pef-navy) 0%, var(--pef-blue-dark) 50%, var(--pef-blue-light) 100%);
+            z-index: 1;
+        }
+
+        /* Animated Background Overlay */
+        .hero-section.greeblue-hero::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 80% 20%, rgba(144, 193, 8, 0.15), transparent 40%),
+            radial-gradient(circle at 20% 80%, rgba(46, 164, 0, 0.15), transparent 40%);
+            z-index: -2;
+            animation: pulseBg 10s ease-in-out infinite alternate;
+        }
+
+        /* Animated Bubbles for Scuba Diver Theme */
+        .bubbles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: rise 15s infinite ease-in;
+        }
+
+        .bubble:nth-child(1) { width: 40px; height: 40px; left: 10%; animation-duration: 8s; }
+        .bubble:nth-child(2) { width: 20px; height: 20px; left: 20%; animation-duration: 5s; animation-delay: 1s; }
+        .bubble:nth-child(3) { width: 50px; height: 50px; left: 35%; animation-duration: 10s; animation-delay: 2s; }
+        .bubble:nth-child(4) { width: 30px; height: 30px; left: 50%; animation-duration: 7s; animation-delay: 0s; }
+        .bubble:nth-child(5) { width: 25px; height: 25px; left: 65%; animation-duration: 6s; animation-delay: 3s; }
+        .bubble:nth-child(6) { width: 45px; height: 45px; left: 80%; animation-duration: 12s; animation-delay: 1s; }
+
+        /* Typography & Content */
+        .greeblue-eyebrow {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--pef-green-light);
+            border: 1px solid rgba(144, 193, 8, 0.4);
+            border-radius: 30px;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .hero-title.greeblue-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, var(--pef-green-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .hero-section .greeblue-subtitle {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            max-width: 500px;
+            margin-bottom: 30px;
+        }
+
+        .greeblue-hero-image {
+            animation: float 6s ease-in-out infinite;
+            filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Modern Button */
+        .btn.greeblue-btn {
+            background: linear-gradient(135deg, var(--pef-green-light), var(--pef-green-dark));
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 32px;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 10px 20px rgba(46, 164, 0, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn.greeblue-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--pef-blue-light), var(--pef-blue-dark));
+            z-index: -1;
+            transition: opacity 0.3s ease;
+            opacity: 0;
+            border-radius: 50px;
+        }
+
+        .btn.greeblue-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(17, 112, 164, 0.4);
+            color: #fff;
+        }
+
+        .btn.greeblue-btn:hover::before {
+            opacity: 1;
+        }
+
+        /* SVG Wave Divider */
+        .custom-shape-divider-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+            transform: rotate(180deg);
+        }
+
+        .custom-shape-divider-bottom svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 80px;
+        }
+
+        .custom-shape-divider-bottom .shape-fill {
+            fill: #ffffff; /* Matches next section background */
+        }
+
+        /* --- FOOTER --- */
+        .landing-footer.greeblue-footer {
+            background: #ffffff;
+            padding: 5.5rem 0 4.5rem;
+
+            color: var(--pef-blue-dark);
+        }
+
+        .greeblue-app-name {
+            font-weight: 700;
+            color: var(--pef-green-dark);
+            font-size: 1.1rem;
+        }
+
+        .greeblue-footer-meta {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        .greeblue-dev-link {
+            color: var(--pef-blue-light);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .greeblue-dev-link:hover {
+            color: var(--pef-green-dark);
+        }
+
+        .greeblue-footer-partners h6 {
+            color: var(--pef-blue-dark);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .greeblue-partner-logos {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: clamp(1rem, 3vw, 2rem);
+        }
+
+        .greeblue-partner-logos img {
+            display: block;
+            width: auto;
+            height: clamp(64px, 8vw, 104px);
+            min-width: 0;
+            flex: 0 1 auto;
+            max-width: 48%;
+            object-fit: contain;
+            object-position: center;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .greeblue-partner-logos img:first-child {
+            /* wide logo */
+            max-width: 56%;
+        }
+
+        .greeblue-partner-logos img:last-child {
+            /* EU emblem */
+            height: clamp(90px, 11vw, 140px);
+            max-width: 50%;
+        }
+
+        .greeblue-partner-logos img:hover {
+            transform: translateY(-3px);
+            opacity: 0.92;
+        }
+
+        /* --- KEYFRAMES --- */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes rise {
+            0% { bottom: -100px; transform: translateX(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { bottom: 1080px; transform: translateX(-20px); opacity: 0; }
+        }
+
+        @keyframes pulseBg {
+            0% { opacity: 0.8; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 991.98px) {
+            .hero-title.greeblue-title {
+                font-size: 2.5rem;
+            }
+            .greeblue-partner-logos {
+                justify-content: flex-start;
+                margin-top: 30px;
+            }
+
+            .greeblue-partner-logos img {
+                height: clamp(52px, 12vw, 84px);
+            }
+            .hero-section.greeblue-hero {
+                padding: 140px 0 100px 0;
+            }
+            .greeblue-hero-image {
+                margin-top: 40px;
+            }
+        }
+        /* Layout helpers the production theme provided */
+        body { margin: 0; }
+        body > * { flex-shrink: 0; }
+        .greeblue-navbar .navbar-logo img { height: 50px; width: auto; }
+        .section { position: relative; padding: 80px 0; }
+        .z-index-2 { z-index: 2; } .relative { position: relative; }
+        .greeblue-navbar { padding: 12px 0; }
+        .greeblue-navbar .container { display: flex; align-items: center; justify-content: space-between; }
+        .greeblue-legal a { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #333; border: 1px solid #ddd; border-radius: 3px; padding: 3px 7px; text-decoration: none; }
+        .greeblue-legal a::before { content: ''; width: 4px; height: 10px; background: #1cc691; border-radius: 2px; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <nav class="navbar navigation greeblue-navbar fixed-top sticky">
+        <div class="container">
+            <a class="navbar-logo" href="{{ path('home_page') }}">
+                <img src="{{ asset('images/logo-long.png') }}" alt="{{ app_name }}" height="50">
+            </a>
+            <div class="d-flex gap-2">
+                {% if registration_enabled %}
+                    <a href="{{ path('app_register', {'_locale': 'en'}) }}" class="btn btn-link greeblue-dev-link d-none d-sm-inline-block">{{ 'Sign up'|trans }}</a>
+                {% endif %}
+                <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn greeblue-btn w-xs">{{ 'Log in'|trans }}</a>
             </div>
         </div>
-    </div>
-</section>
+    </nav>
 
-<section class="gbp-section">
-    <div class="container-xl">
-        <div class="row g-4">
-            {% for card in [
-                {icon: 'bx bx-trip', title: 'Travel', text: 'How visitors reach the destination: car, bus, train, ferry or plane.'},
-                {icon: 'bx bx-bolt-circle', title: 'Energy and water', text: 'Electricity by source and country, water supply and wastewater.'},
-                {icon: 'bx bx-recycle', title: 'Waste', text: 'Office and equipment waste, recycled or sent to landfill.'},
-                {icon: 'bx bx-package', title: 'Equipment and products', text: 'Diving gear, tour materials and products, per unit or per season.'},
-            ] %}
-                <div class="col-md-6 col-lg-3">
-                    <div class="card card-md h-100">
-                        <div class="card-body">
-                            <span class="avatar avatar-md bg-primary-lt text-primary mb-3"><i class="{{ card.icon }} fs-1"></i></span>
-                            <h3 class="card-title">{{ card.title|trans }}</h3>
-                            <p class="text-secondary mb-0">{{ card.text|trans }}</p>
+    <section class="section hero-section greeblue-hero" id="home">
+        <div class="bubbles">
+            <div class="bubble"></div><div class="bubble"></div>
+            <div class="bubble"></div><div class="bubble"></div>
+            <div class="bubble"></div><div class="bubble"></div>
+        </div>
+
+        <div class="container relative z-index-2">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="text-white-50 greeblue-hero-content">
+                        <h1 class="text-white hero-title greeblue-title">{{ app_name }}</h1>
+                        <p class="greeblue-subtitle">{{ 'Measure your environmental impact for water and land services. Reduce your carbon footprint, optimize sustainability, and meet EU eco-label standards with ease.'|trans }}</p>
+
+                        <div class="d-flex flex-wrap gap-3 mt-4">
+                            <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn greeblue-btn">{{ 'Get Started Now'|trans }}</a>
                         </div>
                     </div>
                 </div>
-            {% endfor %}
+                <div class="col-lg-5 ms-lg-auto">
+                    <img class="w-100 greeblue-hero-image" src="{{ asset('images/photos/header/diving.webp') }}" alt="">
+                </div>
+            </div>
         </div>
-        <div class="alert alert-info mt-5" role="alert">
-            {{ 'Results are estimates for research and awareness. They are not a certified Product Environmental Footprint (PEF) study. Every emission factor shows its source and licence.'|trans }}
-        </div>
-    </div>
-</section>
 
-<footer class="footer footer-transparent">
-    <div class="container-xl">
-        <div class="row align-items-center g-3">
-            <div class="col-lg-auto">
-                <img src="{{ asset('images/toural.png') }}" alt="TOURAL project" height="56" class="me-3">
-                <img src="{{ asset('images/eu-funded.png') }}" alt="{{ 'Funded by the European Union'|trans }}" height="44">
-            </div>
-            <div class="col-lg text-lg-end small text-secondary">
-                <a href="{{ path('app_privacy', {'_locale': 'en'}) }}">{{ 'Privacy'|trans }}</a> &middot;
-                {{ app_name }} &middot; {{ 'Open-source software (MIT)'|trans }}
+        <div class="custom-shape-divider-bottom">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+            </svg>
+        </div>
+    </section>
+
+    <footer class="landing-footer greeblue-footer">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <p class="mb-2" style="max-width: 600px; line-height: 1.7;">
+                        <span class="greeblue-app-name">{{ app_name }}</span> {{ 'measures environmental impact for all water and land services and products, helping reduce carbon footprint, optimise sustainability, and support EU eco-label standards.'|trans }}
+                    </p>
+                    <div class="greeblue-legal mb-2">
+                        <a href="{{ path('app_privacy', {'_locale': 'en'}) }}">{{ 'Privacy Policy'|trans }}</a>
+                        <a href="https://github.com/future-site-ai/greenbluepef" target="_blank" rel="noopener">{{ 'Source code (MIT)'|trans }}</a>
+                    </div>
+                    <p class="mb-0 greeblue-footer-meta">
+                        {{ 'now'|date('Y') }} © {{ app_name }}.
+                        {{ 'Designed & Developed by'|trans }} <a href="https://futuresite.it" class="greeblue-dev-link" target="_blank" rel="noopener">Futuresite.it</a>
+                    </p>
+                </div>
+                <div class="col-lg-5 text-lg-end">
+                    <div class="greeblue-footer-partners">
+                        <h6>{{ 'Program & Partners'|trans }}</h6>
+                        <div class="greeblue-partner-logos">
+                            <a href="https://toural-project.eu/" target="_blank" rel="noopener"><img src="{{ asset('images/toural.png') }}" alt="TOURAL project"></a>
+                            <img src="{{ asset('images/eu-funded-color.png') }}" alt="{{ 'Funded by the European Union'|trans }}">
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</footer>
+    </footer>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    window.addEventListener('scroll', function () {
+        const navbar = document.querySelector('.greeblue-navbar');
+        if (window.scrollY > 50) {
+            navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+            navbar.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.1)';
+        } else {
+            navbar.style.background = 'rgba(255, 255, 255, 0.8)';
+            navbar.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.05)';
+        }
+    });
+</script>
 {% endblock %}
