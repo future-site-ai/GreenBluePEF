@@ -50,6 +50,9 @@
         "sort-packages": true,
         "platform": {
             "php": "8.2.0"
+        },
+        "audit": {
+            "abandoned": "report"
         }
     },
     "autoload": {
@@ -98,7 +101,7 @@
         "symfony/css-selector": "^7.4",
         "symfony/debug-bundle": "^7.4",
         "symfony/maker-bundle": "*",
-        "symfony/phpunit-bridge": "^7.4",
+        "symfony/phpunit-bridge": "^8.2",
         "symfony/stopwatch": "^7.4",
         "symfony/web-profiler-bundle": "^7.4"
     }
