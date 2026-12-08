@@ -130,15 +130,17 @@ privately (see [SECURITY.md](SECURITY.md)).
 If you use GreenBluePEF in research, please cite it (see [CITATION.cff](CITATION.cff), or GitHub's
 "Cite this repository" button) and the data sources of the factors you used.
 
+> **Note:** the photos and illustrations in the app are AI-generated (see `DATA_SOURCES.md`).
+
 ## Funding
 
 <p>
-  <img src="public/images/ecoroute.png" alt="ecoRoute" height="70">
+  <img src="public/images/toural.png" alt="TOURAL project" height="70">
   &nbsp;&nbsp;
   <img src="public/images/eu-funded.png" alt="Funded by the European Union" height="56">
 </p>
 
-GreenBluePEF was developed within the **ecoRoute** project, funded by the European Union.
+GreenBluePEF was developed within the **[TOURAL](https://toural-project.eu/)** project, funded by the European Union.
 <!-- TODO(owner): add the programme name and grant agreement number, e.g. "under grant agreement No 000000". -->
 Views and opinions expressed are those of the author(s) only and do not necessarily reflect those of the European
 Union. Neither the European Union nor the granting authority can be held responsible for them.

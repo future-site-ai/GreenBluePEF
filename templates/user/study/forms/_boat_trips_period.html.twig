@@ -40,7 +40,7 @@
         {% for f in fuels %}
             <div class="row align-items-center g-3 py-4 {% if not loop.last %}border-bottom{% endif %}" data-boat-fuel-row="{{ f.key }}">
                 <div class="col-md-2 text-center">
-                    <div class="gbp-card-icon bg-{{ f.color }}" style="max-width: 120px; margin: 0 auto;"><i class="{{ f.icon }}"></i></div>
+                    <img src="{{ asset('images/photos/icons/' ~ f.key ~ '.webp') }}" alt="" class="img-fluid rounded" style="max-width: 120px;">
                 </div>
                 <div class="col-md-4 col-lg-4">
                     <label class="form-label" for="{{ instanceId }}-{{ f.key }}-qty">{{ f.qty_label }}</label>

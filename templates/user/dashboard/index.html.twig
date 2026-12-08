@@ -83,7 +83,7 @@
             position: relative;
             background-size: cover;
             background-position: center;
-            background-image: url('{{ asset('images/cover.svg') }}');
+            background-image: url('{{ asset('images/photos/cards/1.webp') }}');
             min-height: 240px;
             cursor: pointer;
             transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -445,7 +445,7 @@
             {% for study in draft_studies %}
                 <div class="col-sm-6 col-lg-4 col-xl-4">
                     <a href="{{ path('user_study_process', {_locale: app.request.locale, id: study.id}) }}" class="text-decoration-none d-block h-100">
-                        {% set service_cover = study.service and study.service.cardPhoto ? asset('uploads/cards/' ~ study.service.cardPhoto) : asset('images/cover.svg') %}
+                        {% set service_cover = study.service and study.service.cardPhoto ? asset('uploads/cards/' ~ study.service.cardPhoto) : asset('images/photos/cards/service.webp') %}
                         <div class="card dashboard-draft-card h-100" style="background-image: url('{{ service_cover|e('html_attr') }}');">
                             {% if study.service and study.service.underStudy %}
                                 <div class="under-study-badge">
@@ -518,7 +518,7 @@
                     <div class="col-sm-6 col-lg-4 col-xl-4">
                         <div class="card dashboard-card "  data-region-id="{{ region.id }}"
                              data-region-name="{{ region.name|e('html_attr') }}"
-                             style="background-image: url('{{ (region.cardPhoto is defined and region.cardPhoto) ? asset('uploads/cards/' ~ region.cardPhoto) : asset('images/cover.svg') }}');">
+                             style="background-image: url('{{ (region.cardPhoto is defined and region.cardPhoto) ? asset('uploads/cards/' ~ region.cardPhoto) : asset('images/photos/cards/region.webp') }}');">
                             <div class="card-body ">
                                 <h5 class="card-title text-white">{{ region.name }}</h5>
                             </div>
@@ -755,7 +755,7 @@
                     var services = servicesByRegionId[state.regionId] || [];
                     servicesContainer.innerHTML = '';
                     var cardsBase = '{{ asset('uploads/cards/') }}';
-                    var serviceFallback = '{{ asset('images/cover.svg') }}';
+                    var serviceFallback = '{{ asset('images/photos/cards/service.webp') }}';
                     services.forEach(function (s) {
                         var col = document.createElement('div');
                         col.className = 'col-sm-6 col-lg-4 col-xl-4';
