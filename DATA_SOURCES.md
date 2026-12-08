@@ -129,4 +129,4 @@ are shown because the project received EU funding; reuse them only as allowed by
 [the EU emblem rules](https://commission.europa.eu/resources-partners/european-commission-visual-identity/visual-identity-and-eu-programmes_en) and the TOURAL project.
 
 ## Photos and illustrations
-The photos and illustrations in `public/images/photos/` (page headers, equipment, fuels and transport, report covers) are **AI-generated** images made for this project, the same ones used in the production app. They show no real people, places or products, and may be reused with the software under its licence.
+The photos and illustrations in `public/images/photos/` (page headers, equipment, fuels and transport, report covers, and the demo region, service and product cards in `demo/`) are **AI-generated** images made for this project, the same ones used in the production app. They show no real people, places or products, and may be reused with the software under its licence.

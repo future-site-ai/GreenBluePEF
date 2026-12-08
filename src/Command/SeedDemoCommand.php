@@ -176,6 +176,7 @@ final class SeedDemoCommand extends Command
             'GREEN_HILLS' => ['Green Hills (demo)', 'IT'],
         ] as $code => [$name, $iso]) {
             $r = (new Region())->setCode($code)->setName($name)->setCountry($country($iso))->setCreatedAt($now);
+            $r->setCardPhoto($this->demoPhoto('region-' . strtolower(str_replace('_', '-', $code))));
             $this->em->persist($r);
             $regions[$code] = $r;
         }
@@ -216,6 +217,8 @@ final class SeedDemoCommand extends Command
         foreach ($serviceSpecs as $code => [$name, $type, $regionCodes, $byStudyType]) {
             $s = (new Service())->setCode($code)->setName($name)->setServiceType($serviceType($type))
                 ->setActive(true)->setUnderStudy(false)->setCreatedAt($now);
+            $s->setCardPhoto($this->demoPhoto(['DEMO_DIVING' => 'service-diving', 'DEMO_BOAT_TOUR' => 'service-boat-tour',
+                'DEMO_WALKING_TOUR' => 'service-walking-tour', 'DEMO_WINE' => 'product-wine', 'DEMO_FISH' => 'product-fish'][$code] ?? null));
             foreach ($regionCodes as $rc) {
                 $s->addRegion($regions[$rc]);
             }
@@ -407,5 +410,26 @@ final class SeedDemoCommand extends Command
         }
 
         return $entity;
+    }
+
+    /**
+     * Copies a demo card photo (AI-generated, public/images/photos/demo) into the uploads folder
+     * and returns its file name, or null when there is no photo for it.
+     */
+    private function demoPhoto(?string $name): ?string
+    {
+        $root = \dirname(__DIR__, 2);
+        $src = $root . '/public/images/photos/demo/' . $name . '.webp';
+        if ($name === null || !is_file($src)) {
+            return null;
+        }
+        $dir = $root . '/public/uploads/cards';
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            return null;
+        }
+        $file = 'demo-' . $name . '.webp';
+        @copy($src, $dir . '/' . $file);
+
+        return $file;
     }
 }
