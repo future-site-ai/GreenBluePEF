@@ -111,7 +111,8 @@ The travel forms and the region editor show [OpenStreetMap](https://www.openstre
 
 ## Demo data
 
-Companies, people, regions, products and study numbers created by `app:seed --demo` are **invented**. They do not
+Companies, people, regions, products and study numbers created by `app:seed --demo` are **AI-generated**. They are
+semi-real (realistic values, close to real-world cases) but **not taken from official datasets**, and they do not
 describe any real business or person.
 
 ## Front-end libraries: `public/vendor/`

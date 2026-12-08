@@ -20,4 +20,5 @@ abstract: >-
   GreenBluePEF estimates the greenhouse-gas emissions (kg CO2 eq) of tourism services and local products from
   short questionnaires (travel, energy, water, waste, equipment, fuel, products), using openly licensed
   emission factors (UK DESNZ 2025, Ember, IPCC, Our World in Data) whose source and licence are shown for every value.
-  Developed within the TOURAL project (https://toural-project.eu/), funded by the European Union.
+  Built by Future Site in collaboration with MariTeam Institute for the TOURAL project (https://toural-project.eu/),
+  funded by the European Union.

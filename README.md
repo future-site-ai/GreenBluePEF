@@ -34,7 +34,7 @@ app multiplies each answer by an **open emission factor** whose source and licen
 - **Admin back office**: companies, users, regions, services, questions, materials, datasets and emission factors
 - **Bring your own data**: import and export emission factors as CSV, keep several datasets, choose the active one
 - **Open data only**: UK DESNZ 2025, Ember, IPCC, Our World in Data; illustrative values are clearly labelled
-- **Demo data**: fictional companies, users and 22 studies, computed by the real calculation code
+- **Demo data**: AI-generated companies, users and 22 studies (semi-real, not from official datasets), computed by the real calculation code
 
 ## Quick start (Docker)
 
@@ -130,9 +130,16 @@ privately (see [SECURITY.md](SECURITY.md)).
 If you use GreenBluePEF in research, please cite it (see [CITATION.cff](CITATION.cff), or GitHub's
 "Cite this repository" button) and the data sources of the factors you used.
 
-> **Note:** the photos and illustrations in the app are AI-generated (see `DATA_SOURCES.md`).
+> **Note on the demo data:** the demo companies, users, regions, products and studies were **AI-generated**.
+> They are semi-real (realistic values, close to real-world cases) but they **do not come from official datasets**
+> and do not describe any real business or person. The photos and illustrations in the app are also AI-generated.
+> The emission factors are a separate thing: they come from the open sources listed in [DATA_SOURCES.md](DATA_SOURCES.md).
 
-## Funding
+## About the project
+
+GreenBluePEF was built by **[Future Site](https://futuresite.it)** in collaboration with
+**[MariTeam Institute](https://mariteaminstitute.gr/)**, for the **[TOURAL project](https://toural-project.eu/)**,
+funded by the European Union.
 
 <p>
   <img src="public/images/toural.png" alt="TOURAL project" height="70">
@@ -140,8 +147,6 @@ If you use GreenBluePEF in research, please cite it (see [CITATION.cff](CITATION
   <img src="public/images/eu-funded.png" alt="Funded by the European Union" height="56">
 </p>
 
-GreenBluePEF was developed within the **[TOURAL](https://toural-project.eu/)** project, funded by the European Union.
-<!-- TODO(owner): add the programme name and grant agreement number, e.g. "under grant agreement No 000000". -->
 Views and opinions expressed are those of the author(s) only and do not necessarily reflect those of the European
 Union. Neither the European Union nor the granting authority can be held responsible for them.
 
@@ -152,4 +157,4 @@ GreenBluePEF is open source under the [MIT License](LICENSE). The bundled data k
 
 ---
 
-<p align="center">Made by <a href="https://futuresite.it"><strong>Future Site</strong></a></p>
+<p align="center">Made by <a href="https://futuresite.it"><strong>Future Site</strong></a> with <a href="https://mariteaminstitute.gr/"><strong>MariTeam Institute</strong></a> for the <a href="https://toural-project.eu/"><strong>TOURAL project</strong></a></p>
